@@ -110,29 +110,29 @@ onMounted(() => {
     <Head title="Mi Dashboard" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="animate-slide-up mb-8" :class="{ 'animate-in': isVisible }">
-                <div class="flex items-center justify-between">
+            <div class="animate-slide-up mb-6 sm:mb-8" :class="{ 'animate-in': isVisible }">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Mi Biblioteca Digital
                         </h1>
-                        <p class="mt-2 flex items-center gap-2 text-muted-foreground">
-                            <BookOpen class="h-4 w-4 text-primary" />
-                            Bienvenido a tu espacio personal de lectura
-                            <span v-if="!emailVerified" class="text-warning ml-2 flex items-center gap-1 text-sm">
+                        <p class="mt-2 flex flex-wrap items-center gap-2 text-muted-foreground text-sm sm:text-base">
+                            <BookOpen class="h-4 w-4 text-primary shrink-0" />
+                            <span>Bienvenido a tu espacio personal de lectura</span>
+                            <span v-if="!emailVerified" class="text-warning ml-0 sm:ml-2 flex items-center gap-1 text-xs sm:text-sm">
                                 <AlertCircle class="h-4 w-4" />
                                 (Email no verificado)
                             </span>
-                            <span v-else class="text-success ml-2 flex items-center gap-1 text-sm">
+                            <span v-else class="text-success ml-0 sm:ml-2 flex items-center gap-1 text-xs sm:text-sm">
                                 <CheckCircle class="h-4 w-4" />
                                 Cuenta verificada
                             </span>
                         </p>
                     </div>
                     <div
-                        class="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary">
+                        class="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary shrink-0 w-fit">
                         <Zap class="h-4 w-4" />
                         <span class="text-sm font-medium">Bienvenido, {{ $page.props.auth.user.name }}</span>
                     </div>
@@ -140,7 +140,7 @@ onMounted(() => {
             </div>
 
             <!-- Stats Grid -->
-            <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mb-6 sm:mb-8 grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <!-- Descargas Hoy -->
                 <div class="group animate-slide-up overflow-hidden rounded-xl border border-border bg-card shadow-lg transition-all duration-500 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
                     :class="{ 'animate-in': isVisible }" style="animation-delay: 0.1s">
@@ -411,12 +411,12 @@ onMounted(() => {
             </div>
 
             <!-- Quick Actions -->
-            <div class="animate-slide-up rounded-xl border border-border bg-card p-6 shadow-lg"
+            <div class="animate-slide-up rounded-xl border border-border bg-card p-4 sm:p-6 shadow-lg"
                 :class="{ 'animate-in': isVisible }" style="animation-delay: 0.6s">
                 <h2 class="mb-6 text-xl font-bold text-foreground">
                     Acciones Rápidas
                 </h2>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-5">
                     <a href="/books"
                         class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md">
                         <div

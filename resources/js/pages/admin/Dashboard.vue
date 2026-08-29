@@ -137,12 +137,12 @@ onMounted(() => {
     <Head title="Dashboard Administración" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
             <div class="animate-slide-up mb-8" :class="{ 'animate-in': isVisible }">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Dashboard de Administración
                         </h1>
                         <p class="mt-2 flex items-center gap-2 text-muted-foreground">
@@ -152,7 +152,7 @@ onMounted(() => {
                         </p>
                     </div>
                     <div
-                        class="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary">
+                        class="flex shrink-0 items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary">
                         <Zap class="h-4 w-4 animate-pulse" />
                         <span class="text-sm font-medium">Sistema Activo</span>
                     </div>
@@ -249,7 +249,9 @@ onMounted(() => {
             <!-- GRÁFICO MODERNO -->
             <div class="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm animate-slide-up" :class="{ 'animate-in': isVisible }" style="animation-delay: 0.5s">
                 <h3 class="mb-4 text-lg font-semibold text-foreground">Flujo de Movimientos (Últimos 7 días)</h3>
-                <VueApexCharts type="area" height="320" :options="chartOptions" :series="chartSeries" />
+                <div class="w-full overflow-hidden">
+                    <VueApexCharts type="area" height="320" :options="chartOptions" :series="chartSeries" />
+                </div>
             </div>
 
             <!-- Quick Actions & Recent Activity -->
@@ -336,7 +338,7 @@ onMounted(() => {
             
             <div class="fixed inset-y-0 right-0 flex max-w-full pl-10">
                 <!-- Panel deslizable -->
-                <div class="w-screen max-w-md transform transition-transform duration-500 ease-in-out bg-card shadow-2xl border-l border-border" 
+                <div class="w-full max-w-full transform transition-transform duration-500 ease-in-out bg-card shadow-2xl border-l border-border sm:max-w-md" 
                      :class="isDrawerOpen ? 'translate-x-0' : 'translate-x-full'">
                     
                     <div class="flex h-full flex-col overflow-y-scroll py-6 px-4 sm:px-6">
