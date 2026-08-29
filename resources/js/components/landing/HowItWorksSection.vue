@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-    <section class="py-24 relative overflow-hidden">
+    <section class="py-12 sm:py-16 lg:py-24 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-transparent to-card/30 pointer-events-none"></div>
 
         <!-- Background Pattern -->
@@ -9,7 +9,7 @@
             style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 32px 32px;">
         </div>
 
-        <div class="container mx-auto px-4 relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center max-w-3xl mx-auto mb-20" data-animate>
                 <h2 class="text-3xl lg:text-5xl font-bold text-foreground mb-6 animate-slide-up tracking-tight">
                     Comienza en

@@ -7,7 +7,7 @@ const page = usePage();
 </script>
 
 <template>
-    <section class="py-24 bg-primary relative overflow-hidden">
+    <section class="py-12 sm:py-16 lg:py-24 bg-primary relative overflow-hidden">
         <!-- Efectos de fondo animados -->
         <div class="absolute inset-0">
             <div class="absolute inset-0 bg-[url('/images/grid.svg')] opacity-10"></div>
@@ -19,14 +19,14 @@ const page = usePage();
                 style="animation-delay: 2s"></div>
         </div>
 
-        <div class="container mx-auto px-4 text-center relative z-10" data-animate>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10" data-animate>
             <div
                 class="inline-flex items-center gap-2 bg-white/10 text-white px-4 py-2 rounded-full text-sm font-medium mb-8 border border-white/20 animate-fade-in backdrop-blur-sm">
                 <Sparkles class="w-4 h-4" />
                 <span>Únete a la revolución educativa</span>
             </div>
 
-            <h2 class="text-4xl lg:text-6xl font-bold text-primary-foreground mb-6 animate-slide-up tracking-tight">
+            <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold text-primary-foreground mb-6 animate-slide-up tracking-tight">
                 ¿Listo para transformar tu
                 <span
                     class="block mt-2 bg-gradient-to-r from-white via-white to-white/70 bg-clip-text text-transparent">experiencia
@@ -39,9 +39,9 @@ const page = usePage();
                 están descubriendo nuevas formas de acceder al conocimiento.
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-6 justify-center animate-slide-up" style="animation-delay: 0.2s">
+            <div class="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style="animation-delay: 0.2s">
                 <Link v-if="!page.props.auth.user" :href="register()"
-                    class="group relative rounded-2xl bg-white px-8 py-4 text-lg font-bold text-primary hover:bg-white/90 transition-all duration-300 shadow-2xl hover:shadow-white/20 hover:-translate-y-1 flex items-center justify-center gap-3 overflow-hidden min-w-[200px]">
+                    class="group relative rounded-2xl bg-white px-8 py-4 text-lg font-bold text-primary hover:bg-white/90 transition-all duration-300 shadow-2xl hover:shadow-white/20 hover:-translate-y-1 flex items-center justify-center gap-3 overflow-hidden w-full sm:w-auto">
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent -skew-x-12 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000">
                 </div>
@@ -51,7 +51,7 @@ const page = usePage();
                 </Link>
 
                 <Link :href="login()"
-                    class="group rounded-2xl border-2 border-white/30 bg-transparent px-8 py-4 text-lg font-bold text-white hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-3 hover:scale-105 backdrop-blur-sm min-w-[200px]">
+                    class="group rounded-2xl border-2 border-white/30 bg-transparent px-8 py-4 text-lg font-bold text-white hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-3 hover:scale-105 backdrop-blur-sm w-full sm:w-auto">
                 <Sparkles class="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
                 Acceder a Mi Cuenta
                 </Link>

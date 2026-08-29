@@ -33,21 +33,21 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div class="p-4 sm:p-6">
         <Heading
             title="Settings"
             description="Manage your profile and account settings"
         />
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-y-1 space-x-0">
+        <div class="flex flex-col lg:flex-row lg:space-x-12 mt-6">
+            <aside class="w-full lg:w-48 shrink-0">
+                <nav class="flex flex-row overflow-x-auto gap-1 pb-2 lg:flex-col lg:space-y-1 lg:gap-0 lg:overflow-visible">
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="toUrl(item.href)"
                         variant="ghost"
                         :class="[
-                            'w-full justify-start',
+                            'justify-start whitespace-nowrap text-sm',
                             { 'bg-muted': urlIsActive(item.href, currentPath) },
                         ]"
                         as-child
@@ -60,7 +60,7 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
                 </nav>
             </aside>
 
-            <Separator class="my-6 lg:hidden" />
+            <Separator class="my-4 lg:hidden" />
 
             <div class="flex-1 md:max-w-2xl">
                 <section class="max-w-xl space-y-12">

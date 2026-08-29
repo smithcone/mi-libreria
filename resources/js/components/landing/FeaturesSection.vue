@@ -3,14 +3,14 @@ import { BookOpen, Clock, Download, Users } from 'lucide-vue-next';
 </script>
 
 <template>
-    <section class="py-20 bg-card/50 relative overflow-hidden">
+    <section class="py-12 sm:py-16 lg:py-24 bg-card/50 relative overflow-hidden">
         <!-- Background decorative elements -->
         <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
             <div class="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-3xl"></div>
             <div class="absolute -bottom-[20%] -left-[10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-3xl"></div>
         </div>
 
-        <div class="container mx-auto px-4 relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center max-w-3xl mx-auto mb-16" data-animate>
                 <h2 class="text-3xl lg:text-5xl font-bold text-foreground mb-6 animate-slide-up tracking-tight">
                     Todo lo que necesitas para tu
@@ -25,7 +25,7 @@ import { BookOpen, Clock, Download, Users } from 'lucide-vue-next';
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div v-for="(feature, index) in [
                     {
                         icon: BookOpen,

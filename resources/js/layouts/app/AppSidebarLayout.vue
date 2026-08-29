@@ -31,9 +31,9 @@ onBeforeUnmount(() => {
 <template>
     <AppShell variant="sidebar">
         <Transition name="fade" mode="out-in">
-            <div v-if="isLoaded" class="flex h-full w-full">
+            <div v-if="isLoaded" class="flex h-full w-full min-w-0 overflow-x-hidden">
                 <AppSidebar />
-                <AppContent variant="sidebar" class="min-w-0 flex-1">
+                <AppContent variant="sidebar" class="min-w-0 flex-1 overflow-x-hidden">
                     <AppSidebarHeader :breadcrumbs="breadcrumbs" />
                     <Suspense>
                         <template #default>

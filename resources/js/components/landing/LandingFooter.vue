@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-vue-next';
 <template>
     <footer class="bg-muted border-t border-border py-16 relative overflow-hidden">
         <div class="container mx-auto px-4">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div data-animate>
                     <div class="mb-4">
                         <img src="/images/logos/transparente-dark.png" alt="Logo" class="block h-20 w-auto dark:hidden" />
@@ -108,7 +108,7 @@ import { ArrowRight } from 'lucide-vue-next';
                 </div>
             </div>
 
-            <div class="border-t border-border mt-12 pt-8 flex flex-col md:flex-row justify-between items-center"
+            <div class="border-t border-border mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4"
                 data-animate style="animation-delay: 0.4s">
                 <p class="text-muted-foreground text-sm">
                     &copy; {{ new Date().getFullYear() }} Matt Innova Solucion.

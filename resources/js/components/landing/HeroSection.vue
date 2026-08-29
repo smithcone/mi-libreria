@@ -32,7 +32,7 @@ const page = usePage();
             }"></div>
         </div>
 
-        <div class="container mx-auto px-6 md:px-20 py-12 lg:py-10 relative">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-10 relative">
             <div class="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
                 <div class="flex-1 text-center lg:text-left px-4 lg:px-0" data-animate>
                     <div
@@ -42,7 +42,7 @@ const page = usePage();
                         <Star class="w-3 h-3 fill-current" />
                     </div>
                     <h1
-                        class="text-4xl sm:text-5xl lg:text-7xl font-bold text-foreground mb-6 leading-[1.1] animate-slide-up tracking-tight">
+                        class="text-3xl sm:text-4xl lg:text-6xl font-bold text-foreground mb-6 leading-[1.1] animate-slide-up tracking-tight">
                         Descubre el conocimiento
                         <span
                             class="bg-gradient-to-r from-primary via-blue-500 to-secondary bg-clip-text gradient-text animate-gradient inline-block">sin
