@@ -1,0 +1,1 @@
+import{c as a}from"./Primitive-HNVUT5dW.js";import{d as r,a as t,R as n,n as c,u as l,o as p}from"./app-DDXDwXTt.js";const i=r({__name:"CardFooter",props:{class:{}},setup(e){const s=e;return(o,m)=>(p(),t("div",{"data-slot":"card-footer",class:c(l(a)("flex items-center px-6 [.border-t]:pt-6",s.class))},[n(o.$slots,"default")],2))}});export{i as _};
