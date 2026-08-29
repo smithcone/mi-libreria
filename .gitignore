@@ -25,3 +25,8 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+*.sqlite
+*.sqlite-journal
+database/*.sqlite
+

@@ -12,11 +12,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('book_loans', function (Blueprint $table) {
-            // Modificar la columna status para incluir 'returned_pending'
-            // Nota: En MySQL, modificar un ENUM requiere redefinir todas las opciones
-            DB::statement("ALTER TABLE book_loans MODIFY COLUMN status ENUM('pending_pickup', 'ready_for_pickup', 'active', 'overdue', 'returned', 'returned_pending', 'cancelled') NOT NULL DEFAULT 'active'");
-        });
+        if (DB::getDriverName() !== 'sqlite') {
+            Schema::table('book_loans', function (Blueprint $table) {
+                // Modificar la columna status para incluir 'returned_pending'
+                // Nota: En MySQL, modificar un ENUM requiere redefinir todas las opciones
+                DB::statement("ALTER TABLE book_loans MODIFY COLUMN status ENUM('pending_pickup', 'ready_for_pickup', 'active', 'overdue', 'returned', 'returned_pending', 'cancelled') NOT NULL DEFAULT 'active'");
+            });
+        }
     }
 
     /**
@@ -24,11 +26,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('book_loans', function (Blueprint $table) {
-            // Revertir a los estados anteriores (sin 'returned_pending')
-            // Nota: Si hay registros con 'returned_pending', esto podría fallar o convertir a string vacío dependiendo de la configuración SQL mode
-            // Para seguridad, podríamos mover 'returned_pending' a 'active' u 'overdue' antes de revertir, pero para este ejemplo simple solo revertimos la definición.
-            DB::statement("ALTER TABLE book_loans MODIFY COLUMN status ENUM('pending_pickup', 'ready_for_pickup', 'active', 'overdue', 'returned', 'cancelled') NOT NULL DEFAULT 'active'");
-        });
+        if (DB::getDriverName() !== 'sqlite') {
+            Schema::table('book_loans', function (Blueprint $table) {
+                DB::statement("ALTER TABLE book_loans MODIFY COLUMN status ENUM('pending_pickup', 'ready_for_pickup', 'active', 'overdue', 'returned', 'cancelled') NOT NULL DEFAULT 'active'");
+            });
+        }
     }
 };
