@@ -20,13 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'ensure_active' => \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance','palette','customPrimary','customSecondary','sidebar_state']);
 
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

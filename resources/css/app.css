@@ -211,3 +211,331 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* =========================================================
+   PALETAS PERSONALIZABLES - MIS LIBRARY
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. BIBLIOTECA
+   Azul + verde
+   --------------------------------------------------------- */
+
+:root[data-palette='library'] {
+    --primary: hsl(221 83% 53%);
+    --primary-foreground: hsl(210 40% 98%);
+
+    --secondary: hsl(142 76% 36%);
+    --secondary-foreground: hsl(355 100% 98%);
+
+    --ring: hsl(221 83% 53%);
+
+    --sidebar-primary: hsl(221 83% 53%);
+    --sidebar-primary-foreground: hsl(210 40% 98%);
+
+    --chart-1: hsl(221 83% 53%);
+    --chart-2: hsl(142 76% 36%);
+}
+
+.dark[data-palette='library'] {
+    --primary: hsl(217 91% 65%);
+    --primary-foreground: hsl(222 47% 11%);
+
+    --secondary: hsl(142 72% 45%);
+    --secondary-foreground: hsl(222 47% 11%);
+
+    --ring: hsl(217 91% 65%);
+
+    --sidebar-primary: hsl(217 91% 65%);
+    --sidebar-primary-foreground: hsl(222 47% 11%);
+}
+
+
+/* ---------------------------------------------------------
+   2. OCÉANO
+   Azul + cyan
+   --------------------------------------------------------- */
+
+:root[data-palette='ocean'] {
+    --primary: hsl(201 96% 40%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(189 94% 37%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(201 96% 40%);
+
+    --sidebar-primary: hsl(201 96% 40%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(201 96% 40%);
+    --chart-2: hsl(189 94% 37%);
+}
+
+.dark[data-palette='ocean'] {
+    --primary: hsl(199 89% 58%);
+    --primary-foreground: hsl(202 80% 12%);
+
+    --secondary: hsl(187 85% 53%);
+    --secondary-foreground: hsl(190 80% 10%);
+
+    --ring: hsl(199 89% 58%);
+
+    --sidebar-primary: hsl(199 89% 58%);
+    --sidebar-primary-foreground: hsl(202 80% 12%);
+}
+
+
+/* ---------------------------------------------------------
+   3. ROSA LITERARIO
+   Rosa + pink
+   --------------------------------------------------------- */
+
+:root[data-palette='rose'] {
+    --primary: hsl(346 77% 50%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(330 81% 60%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(346 77% 50%);
+
+    --sidebar-primary: hsl(346 77% 50%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(346 77% 50%);
+    --chart-2: hsl(330 81% 60%);
+}
+
+.dark[data-palette='rose'] {
+    --primary: hsl(346 84% 64%);
+    --primary-foreground: hsl(340 80% 10%);
+
+    --secondary: hsl(330 81% 68%);
+    --secondary-foreground: hsl(330 70% 10%);
+
+    --ring: hsl(346 84% 64%);
+
+    --sidebar-primary: hsl(346 84% 64%);
+    --sidebar-primary-foreground: hsl(340 80% 10%);
+}
+
+
+/* ---------------------------------------------------------
+   4. LAVANDA
+   Violeta + fucsia
+   --------------------------------------------------------- */
+
+:root[data-palette='lavender'] {
+    --primary: hsl(262 83% 58%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(292 84% 61%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(262 83% 58%);
+
+    --sidebar-primary: hsl(262 83% 58%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(262 83% 58%);
+    --chart-2: hsl(292 84% 61%);
+}
+
+.dark[data-palette='lavender'] {
+    --primary: hsl(263 90% 70%);
+    --primary-foreground: hsl(265 80% 10%);
+
+    --secondary: hsl(292 85% 70%);
+    --secondary-foreground: hsl(292 80% 10%);
+
+    --ring: hsl(263 90% 70%);
+
+    --sidebar-primary: hsl(263 90% 70%);
+    --sidebar-primary-foreground: hsl(265 80% 10%);
+}
+
+
+/* ---------------------------------------------------------
+   5. BOSQUE
+   Verde + teal
+   --------------------------------------------------------- */
+
+:root[data-palette='forest'] {
+    --primary: hsl(158 64% 40%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(173 80% 32%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(158 64% 40%);
+
+    --sidebar-primary: hsl(158 64% 40%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(158 64% 40%);
+    --chart-2: hsl(173 80% 32%);
+}
+
+.dark[data-palette='forest'] {
+    --primary: hsl(158 64% 52%);
+    --primary-foreground: hsl(160 70% 8%);
+
+    --secondary: hsl(172 66% 50%);
+    --secondary-foreground: hsl(170 70% 8%);
+
+    --ring: hsl(158 64% 52%);
+
+    --sidebar-primary: hsl(158 64% 52%);
+    --sidebar-primary-foreground: hsl(160 70% 8%);
+}
+
+
+/* ---------------------------------------------------------
+   6. PERGAMINO
+   Ámbar + naranja
+   --------------------------------------------------------- */
+
+:root[data-palette='parchment'] {
+    --primary: hsl(35 92% 45%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(24 88% 48%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(35 92% 45%);
+
+    --sidebar-primary: hsl(35 92% 45%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(35 92% 45%);
+    --chart-2: hsl(24 88% 48%);
+}
+
+.dark[data-palette='parchment'] {
+    --primary: hsl(38 92% 58%);
+    --primary-foreground: hsl(35 90% 10%);
+
+    --secondary: hsl(25 95% 60%);
+    --secondary-foreground: hsl(24 90% 10%);
+
+    --ring: hsl(38 92% 58%);
+
+    --sidebar-primary: hsl(38 92% 58%);
+    --sidebar-primary-foreground: hsl(35 90% 10%);
+}
+
+
+/* ---------------------------------------------------------
+   7. NEUTRO
+   Slate + zinc
+   --------------------------------------------------------- */
+
+:root[data-palette='neutral'] {
+    --primary: hsl(215 16% 35%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(220 9% 46%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(215 16% 35%);
+
+    --sidebar-primary: hsl(215 16% 35%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(215 16% 35%);
+    --chart-2: hsl(220 9% 46%);
+}
+
+.dark[data-palette='neutral'] {
+    --primary: hsl(210 20% 72%);
+    --primary-foreground: hsl(222 25% 12%);
+
+    --secondary: hsl(220 10% 60%);
+    --secondary-foreground: hsl(222 25% 12%);
+
+    --ring: hsl(210 20% 72%);
+
+    --sidebar-primary: hsl(210 20% 72%);
+    --sidebar-primary-foreground: hsl(222 25% 12%);
+}
+
+
+/* ---------------------------------------------------------
+   8. BORGOÑA
+   Rojo oscuro editorial
+   --------------------------------------------------------- */
+
+:root[data-palette='burgundy'] {
+    --primary: hsl(348 70% 35%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(12 70% 45%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(348 70% 35%);
+
+    --sidebar-primary: hsl(348 70% 35%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(348 70% 35%);
+    --chart-2: hsl(12 70% 45%);
+}
+
+.dark[data-palette='burgundy'] {
+    --primary: hsl(350 75% 60%);
+    --primary-foreground: hsl(350 80% 10%);
+
+    --secondary: hsl(12 80% 62%);
+    --secondary-foreground: hsl(12 80% 10%);
+
+    --ring: hsl(350 75% 60%);
+
+    --sidebar-primary: hsl(350 75% 60%);
+    --sidebar-primary-foreground: hsl(350 80% 10%);
+}
+
+
+/* ---------------------------------------------------------
+   9. TURQUESA
+   Teal + cyan
+   --------------------------------------------------------- */
+
+:root[data-palette='turquoise'] {
+    --primary: hsl(174 72% 36%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(190 90% 38%);
+    --secondary-foreground: hsl(0 0% 100%);
+
+    --ring: hsl(174 72% 36%);
+
+    --sidebar-primary: hsl(174 72% 36%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+
+    --chart-1: hsl(174 72% 36%);
+    --chart-2: hsl(190 90% 38%);
+}
+
+.dark[data-palette='turquoise'] {
+    --primary: hsl(173 80% 52%);
+    --primary-foreground: hsl(174 80% 8%);
+
+    --secondary: hsl(190 90% 55%);
+    --secondary-foreground: hsl(190 80% 8%);
+
+    --ring: hsl(173 80% 52%);
+
+    --sidebar-primary: hsl(173 80% 52%);
+    --sidebar-primary-foreground: hsl(174 80% 8%);
+}
+
+
+/*
+   10. PERSONALIZADA
+
+   No necesita reglas fijas aquí.
+   Sus colores son aplicados dinámicamente
+   desde useAppearance.ts.
+*/

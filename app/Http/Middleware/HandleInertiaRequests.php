@@ -9,18 +9,12 @@ use Inertia\Middleware;
 class HandleInertiaRequests extends Middleware
 {
     /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
+     * Vista raíz de Inertia.
      */
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
+     * Versión de assets.
      */
     public function version(Request $request): ?string
     {
@@ -28,40 +22,79 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
+     * Datos compartidos con todas las páginas Vue/Inertia.
      *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        [$message, $author] = str(
+            Inspiring::quotes()->random()
+        )->explode('-');
 
         $user = $request->user();
-        
+
         return [
             ...parent::share($request),
+
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
+
+            'quote' => [
+                'message' => trim($message),
+                'author' => trim($author),
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Usuario autenticado
+            |--------------------------------------------------------------------------
+            |
+            | theme_preferences se comparte explícitamente para que Vue siempre
+            | reciba la configuración guardada del perfil actual.
+            |
+            */
             'auth' => [
                 'user' => $user ? [
                     ...$user->toArray(),
-                    'roles' => $user->roles->map(fn($role) => [
-                        'id' => $role->id,
-                        'name' => $role->name,
-                    ])->toArray(),
+
+                    'theme_preferences' =>
+                        $user->theme_preferences,
+
+                    'roles' => $user->roles
+                        ->map(fn ($role) => [
+                            'id' => $role->id,
+                            'name' => $role->name,
+                        ])
+                        ->toArray(),
+
                 ] : null,
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+
+            'sidebarOpen' =>
+                ! $request->hasCookie('sidebar_state')
+                || $request->cookie('sidebar_state') === 'true',
+
             'flash' => [
-                'success' => fn () => $request->session()->get('success'),
-                'error' => fn () => $request->session()->get('error'),
-                'temp_password' => fn () => $request->session()->get('temp_password'),
-                'temp_passwords' => fn () => $request->session()->get('temp_passwords'),
-                'import_results' => fn () => $request->session()->get('import_results'),
-                'user_created' => fn () => $request->session()->get('user_created'),
-                'user_reset' => fn () => $request->session()->get('user_reset'),
+                'success' => fn () =>
+                    $request->session()->get('success'),
+
+                'error' => fn () =>
+                    $request->session()->get('error'),
+
+                'temp_password' => fn () =>
+                    $request->session()->get('temp_password'),
+
+                'temp_passwords' => fn () =>
+                    $request->session()->get('temp_passwords'),
+
+                'import_results' => fn () =>
+                    $request->session()->get('import_results'),
+
+                'user_created' => fn () =>
+                    $request->session()->get('user_created'),
+
+                'user_reset' => fn () =>
+                    $request->session()->get('user_reset'),
             ],
         ];
     }

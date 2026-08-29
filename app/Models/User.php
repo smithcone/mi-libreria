@@ -48,6 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'created_by',
         'is_active',
         'last_login_at',
+        'theme_preferences',
     ];
 
     /**
@@ -82,6 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'max_concurrent_loans' => 'integer',
             'downloads_today' => 'integer',
             'last_download_reset' => 'date',
+            'theme_preferences' => 'array',
         ];
     }
 
