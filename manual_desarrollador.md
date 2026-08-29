@@ -77,6 +77,173 @@ flowchart TB
 5. **Respuesta Inertia** devuelve datos JSON + nombre del componente Vue
 6. **Vue** renderiza el componente con los datos recibidos
 
+### ¿Cómo Funciona Inertia.js Internamente?
+
+**Inertia.js** es el puente que permite crear SPAs sin necesidad de construir una API REST. Funciona interceptando la navegación del navegador y transformándola en peticiones AJAX.
+
+#### Ciclo de Request/Response
+
+**1. Primera Carga (SSR-like)**:
+
+Cuando el usuario accede por primera vez a una página:
+
+```
+Navegador ---[GET /books]---> Laravel
+                               ↓
+                         BookController::index()
+                               ↓
+                    Inertia::render('Books/Index', $data)
+                               ↓
+                    Genera HTML completo con:
+                    - <div id="app" data-page="{...}"></div>
+                    - Scripts de Vue/Inertia
+                               ↓
+Navegador <---[HTML]--- Laravel
+    ↓
+Vue monta la app y "hidrata" con los datos
+```
+
+**2. Navegación Subsecuente (SPA)**:
+
+Cuando el usuario navega a otra página (ej: hace clic en un libro):
+
+```
+Usuario hace clic en <Link href="/books/1">
+    ↓
+Inertia.js intercepta el evento
+    ↓
+Envía petición AJAX:
+GET /books/1
+Headers: { 'X-Inertia': true, 'X-Inertia-Version': '...' }
+    ↓
+Laravel detecta header X-Inertia
+    ↓
+BookController::show()
+    ↓
+Inertia::render('Books/Show', $book)
+    ↓
+En lugar de HTML, devuelve JSON:
+{
+  "component": "Books/Show",
+  "props": { "book": {...} },
+  "url": "/books/1",
+  "version": "..."
+}
+    ↓
+Inertia.js recibe la respuesta
+    ↓
+Actualiza el historial del navegador (pushState)
+    ↓
+Vue desmonta el componente anterior
+    ↓
+Vue monta Books/Show.vue con las nuevas props
+```
+
+**3. Manejo de Formularios**:
+
+```vue
+<!-- En el componente Vue -->
+<script setup>
+import { router } from '@inertiajs/vue3';
+
+const handleSubmit = () => {
+    router.post(
+        '/cart',
+        { book_id: 1 },
+        {
+            preserveScroll: true,
+            onSuccess: () => console.log('Agregado'),
+            onError: (errors) => console.log(errors),
+        },
+    );
+};
+</script>
+```
+
+Flujo interno:
+
+```
+router.post() se ejecuta
+    ↓
+Inertia envía:
+POST /cart
+Headers: { 'X-Inertia': true }
+Body: { book_id: 1 }
+    ↓
+Laravel procesa:
+CartController::store()
+    ↓
+Validación y lógica de negocio
+    ↓
+Si tiene éxito:
+  return back()->with('success', 'Agregado')
+    ↓
+Inertia devuelve JSON con:
+  - Nueva versión de la página actual
+  - Props actualizados
+  - Flash messages
+    ↓
+Inertia.js actualiza la página reactivamente
+    ↓
+Se ejecuta callback onSuccess()
+```
+
+#### Shared Data (Props Globales)
+
+En `app/Http/Middleware/HandleInertiaRequests.php`:
+
+```php
+public function share(Request $request): array
+{
+    return [
+        // Disponible en TODAS las páginas
+        'auth' => [
+            'user' => $request->user(),
+        ],
+        'flash' => [
+            'success' => $request->session()->get('success'),
+            'error' => $request->session()->get('error'),
+        ],
+    ];
+}
+```
+
+Estos datos se inyectan automáticamente en **cada respuesta de Inertia**, permitiendo acceso global desde Vue:
+
+```vue
+<script setup>
+import { usePage } from '@inertiajs/vue3';
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+</script>
+```
+
+#### Asset Versioning
+
+Inertia detecta cambios en los assets compilados:
+
+```php
+// En HandleInertiaRequests.php
+public function version(Request $request): ?string
+{
+    return parent::version($request);
+    // Por defecto: hash del archivo mix-manifest.json o vite-manifest.json
+}
+```
+
+Si la versión cambia (ej: después de un deploy):
+
+```
+Inertia.js recibe respuesta con nueva version
+    ↓
+Detecta que version !== currentVersion
+    ↓
+Fuerza un hard reload de la página
+    ↓
+Usuario obtiene los nuevos assets automáticamente
+```
+
 ---
 
 ## 💻 Stack Tecnológico
@@ -168,6 +335,10 @@ MIS Library/
 ├── storage/
 │   └── app/
 │       └── public/          # Almacenamiento de archivos subidos (portadas de libros, PDFs)
+│           ├── books/
+│           │   ├── covers/  # Portadas de libros (JPG, PNG, WEBP)
+│           │   └── pdfs/    # Archivos PDF de libros digitales
+│           └── temp/         # Archivos temporales (importaciones)
 │
 ├── tests/                   # Pruebas automatizadas (Unitarias y de Características con Pest)
 ├── .env.example             # Plantilla de variables de entorno
@@ -839,6 +1010,153 @@ public function currentLoan(): HasOne
 - **`role:admin`**: Solo administradores
 - **`role:admin|librarian`**: Administradores o bibliotecarios
 
+### ¿Cómo Funcionan los Middlewares?
+
+Los middlewares son capas de procesamiento que se ejecutan **antes** de que la petición llegue al controlador. Forman una "tubería" (pipeline) por la que pasa cada request.
+
+#### Pipeline de Middlewares
+
+```
+Request HTTP
+    ↓
+┌─────────────────────────────────────────┐
+│ 1. EncryptCookies                       │
+│    - Desencripta cookies                │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 2. VerifyCsrfToken                      │
+│    - Valida token CSRF                  │
+│    - Excepto rutas en $except           │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 3. auth (Authenticate)                  │
+│    - Verifica sesión activa             │
+│    - Si no: redirect('/login')          │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 4. verified (EnsureEmailIsVerified)     │
+│    - Verifica email_verified_at != null │
+│    - Si no: redirect('/verify-email')   │
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 5. ensure_active (EnsureUserIsActive)   │
+│    - Verifica is_active = true          │
+│    - Si no: redirect('/approval-pending')│
+└─────────────────────────────────────────┘
+    ↓
+┌─────────────────────────────────────────┐
+│ 6. role:admin (RoleMiddleware)          │
+│    - Usa Spatie Permission              │
+│    - $user->hasRole('admin')            │
+│    - Si no: abort(403)                  │
+└─────────────────────────────────────────┘
+    ↓
+Controlador
+```
+
+#### Implementación de EnsureUserIsActive
+
+```php
+// app/Http/Middleware/EnsureUserIsActive.php
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class EnsureUserIsActive
+{
+    public function handle(Request $request, Closure $next)
+    {
+        // Obtener usuario autenticado (ya pasó por 'auth')
+        $user = $request->user();
+
+        // Si el usuario no está activo
+        if ($user && !$user->is_active) {
+            // Permitir acceso solo a ciertas rutas
+            $allowedRoutes = [
+                'approval-pending',
+                'profile.show',
+                'logout',
+            ];
+
+            if (!in_array($request->route()->getName(), $allowedRoutes)) {
+                return redirect()->route('approval-pending');
+            }
+        }
+
+        // Continuar al siguiente middleware o controlador
+        return $next($request);
+    }
+}
+```
+
+#### Middleware de Roles (Spatie)
+
+Internamente, Spatie Permission funciona así:
+
+```php
+// vendor/spatie/laravel-permission/src/Middlewares/RoleMiddleware.php
+public function handle($request, Closure $next, $role, $guard = null)
+{
+    $user = $request->user($guard);
+
+    // Si no hay usuario autenticado
+    if (!$user) {
+        throw UnauthorizedException::notLoggedIn();
+    }
+
+    // Convertir a array (puede ser 'admin|librarian')
+    $roles = is_array($role)
+        ? $role
+        : explode('|', $role);
+
+    // Verificar si el usuario tiene alguno de los roles
+    if (!$user->hasAnyRole($roles)) {
+        throw UnauthorizedException::forRoles($roles);
+    }
+
+    return $next($request);
+}
+```
+
+El método `hasAnyRole()` hace una query a la base de datos:
+
+```php
+// En el modelo User (trait HasRoles)
+public function hasAnyRole($roles): bool
+{
+    // SELECT * FROM model_has_roles
+    // WHERE model_id = ? AND role_id IN (
+    //   SELECT id FROM roles WHERE name IN (?, ?)
+    // )
+
+    return $this->roles()
+        ->whereIn('name', (array) $roles)
+        ->exists();
+}
+```
+
+**Optimización con caché**:
+
+Spatie cachea los roles/permisos del usuario:
+
+```php
+// La primera vez hace la query
+$user->hasRole('admin'); // Query a DB
+
+// Las siguientes veces usa caché
+$user->hasRole('admin'); // Desde cache
+
+// El caché se invalida cuando se asignan/revocan roles
+$user->assignRole('admin');
+// Internamente ejecuta:
+app(PermissionRegistrar::class)->forgetCachedPermissions();
+```
+
 ### Rutas
 
 #### [web.php](routes/web.php)
@@ -1138,6 +1456,171 @@ Los composables son funciones reutilizables que encapsulan lógica reactiva usin
 #### [useCart.ts](resources/js/composables/useCart.ts)
 
 Gestiona el carrito de préstamos con persistencia en `localStorage` y sincronización con el servidor.
+
+**¿Cómo funciona el sistema de carrito?**
+
+El carrito tiene una arquitectura híbrida: **frontend (localStorage) + backend (sesión)**.
+
+##### Arquitectura del Carrito
+
+```
+┌──────────────────────────────────────────────────────┐
+│                     FRONTEND                         │
+│  ┌────────────────────────────────────────────┐      │
+│  │ localStorage                               │      │
+│  │ Key: "cart"                                │      │
+│  │ Value: [{id:1, title:"...", ...}, {...}]  │      │
+│  └────────────────────────────────────────────┘      │
+│              ↕ (sincronización)                      │
+│  ┌────────────────────────────────────────────┐      │
+│  │ Vue Reactive State (ref)                   │      │
+│  │ cart.value = [...]                         │      │
+│  └────────────────────────────────────────────┘      │
+└──────────────────────────────────────────────────────┘
+                     ↕ (HTTP)
+┌──────────────────────────────────────────────────────┐
+│                     BACKEND                          │
+│  ┌────────────────────────────────────────────┐      │
+│  │ PHP Session                                │      │
+│  │ $_SESSION['cart'] = [1, 5, 8]              │      │
+│  │ (solo IDs)                                 │      │
+│  └────────────────────────────────────────────┘      │
+│              ↓ (al hacer checkout)                   │
+│  ┌────────────────────────────────────────────┐      │
+│  │ Base de Datos                              │      │
+│  │ Tabla: book_loans                          │      │
+│  │ (préstamos persistentes)                   │      │
+│  └────────────────────────────────────────────┘      │
+└──────────────────────────────────────────────────────┘
+```
+
+##### ¿Por qué localStorage + sesión?
+
+**localStorage**:
+
+- ✅ Persiste entre sesiones del navegador
+- ✅ No requiere peticiones al servidor para leer
+- ✅ Respuesta instantánea al usuario
+- ❌ No es compartido entre dispositivos
+- ❌ Puede desincronizarse
+
+**Sesión del servidor**:
+
+- ✅ Source of truth oficial
+- ✅ Validaciones de negocio (límites, disponibilidad)
+- ✅ Seguro (no puede ser manipulado por el usuario)
+- ❌ Requiere servidor corriendo
+- ❌ Cada operación necesita HTTP request
+
+##### Flujo de Sincronización
+
+**1. Agregar al carrito**:
+
+```typescript
+const addToCart = async (book: CartItem) => {
+    // 1. Actualización optimista (UI instantánea)
+    cart.value.push(book);
+    saveCart(); // localStorage.setItem('cart', ...)
+
+    // 2. Sincronizar con servidor
+    await router.post(
+        '/cart',
+        { book_id: book.id },
+        {
+            preserveScroll: true,
+            onError: (errors) => {
+                // 3. Si falla, revertir cambio optimista
+                removeFromCart(book.id);
+            },
+        },
+    );
+};
+```
+
+En el backend:
+
+```php
+// CartController::store()
+public function store(Request $request)
+{
+    $request->validate(['book_id' => 'required|exists:books,id']);
+
+    $user = auth()->user();
+    $book = Book::findOrFail($request->book_id);
+
+    // VALIDACIONES DE NEGOCIO
+    if (!$user->canBorrowMoreBooks()) {
+        return back()->withErrors([
+            'book_id' => 'Alcanzaste el límite de préstamos'
+        ]);
+    }
+
+    if (!$book->isAvailableForLoan()) {
+        return back()->withErrors([
+            'book_id' => 'Libro no disponible'
+        ]);
+    }
+
+    // Agregar a sesión (solo el ID)
+    $cart = session()->get('cart', []);
+    $cart[] = $book->id;
+    session()->put('cart', array_unique($cart));
+
+    return back()->with('success', 'Libro agregado');
+}
+```
+
+**2. Checkout (convertir carrito a préstamos)**:
+
+```php
+// CartController::checkout()
+public function checkout()
+{
+    $user = auth()->user();
+    $bookIds = session()->get('cart', []);
+
+    if (empty($bookIds)) {
+        return back()->withErrors(['cart' => 'El carrito está vacío']);
+    }
+
+    DB::transaction(function () use ($user, $bookIds) {
+        foreach ($bookIds as $bookId) {
+            $book = Book::find($bookId);
+
+            // Verificar disponibilidad nuevamente
+            if (!$book || !$book->isAvailableForLoan()) {
+                continue;
+            }
+
+            // Obtener una copia física disponible
+            $copy = $book->availablePhysicalCopies()->first();
+
+            if (!$copy) {
+                continue;
+            }
+
+            // Crear préstamo pendiente
+            BookLoan::create([
+                'user_id' => $user->id,
+                'physical_copy_id' => $copy->id,
+                'status' => 'pending',
+            ]);
+
+            // Marcar copia como reservada temporalmente
+            $copy->update(['status' => 'reserved']);
+
+            // Decrementar contador disponible
+            $book->decrement('available_physical_copies');
+        }
+    });
+
+    // Limpiar carrito
+    session()->forget('cart');
+
+    return redirect()->route('loans.index')
+        ->with('success', 'Solicitud de préstamos enviada');
+}
+```
 
 **Interfaz completa**:
 
@@ -1677,6 +2160,133 @@ erDiagram
 
 - `manage settings`, `view reports`
 
+#### ¿Cómo se Resuelven los Permisos en una Petición?
+
+Cuando un usuario intenta acceder a un recurso protegido, el sistema sigue esta cadena de verificación:
+
+```
+Request: DELETE /admin/users/5
+    ↓
+1. Middleware 'auth'
+   ¿Está autenticado?
+   → No: redirect('/login')
+   → Sí: continuar
+    ↓
+2. Middleware 'role:admin|librarian'
+   ¿Tiene rol admin O librarian?
+   → Consulta DB: model_has_roles
+   → No: abort(403)
+   → Sí: continuar
+    ↓
+3. Controlador: UserController::destroy()
+   ↓
+4. Policy o Gate check (opcional)
+   $this->authorize('delete', $user)
+   ↓
+5. UserPolicy::delete()
+   public function delete(User $authUser, User $targetUser)
+   {
+       // No puede eliminarse a sí mismo
+       if ($authUser->id === $targetUser->id) {
+           return false;
+       }
+
+       // Solo admin puede eliminar
+       return $authUser->hasRole('admin');
+   }
+   → false: abort(403)
+   → true: ejecutar acción
+```
+
+##### Sistema de Policies
+
+Las **Policies** permiten lógica de autorización más compleja:
+
+```php
+// app/Policies/BookPolicy.php
+class BookPolicy
+{
+    /**
+     * ¿Puede ver el libro?
+     */
+    public function view(?User $user, Book $book): bool
+    {
+        // Libros públicos: cualquiera
+        if ($book->is_active) {
+            return true;
+        }
+
+        // Libros inactivos: solo admin/librarian
+        return $user && $user->hasAnyRole(['admin', 'librarian']);
+    }
+
+    /**
+     * ¿Puede editar el libro?
+     */
+    public function update(User $user, Book $book): bool
+    {
+        return $user->hasPermissionTo('edit books');
+    }
+
+    /**
+     * ¿Puede eliminar el libro?
+     */
+    public function delete(User $user, Book $book): bool
+    {
+        // No se puede eliminar si tiene préstamos activos
+        if ($book->loans()->whereIn('status', ['pending', 'active'])->exists()) {
+            return false;
+        }
+
+        return $user->hasPermissionTo('delete books');
+    }
+}
+```
+
+Uso en controladores:
+
+```php
+public function destroy(Book $book)
+{
+    // Lanza excepción si falla
+    $this->authorize('delete', $book);
+
+    $book->delete();
+
+    return back()->with('success', 'Libro eliminado');
+}
+```
+
+Uso en Blade/Vue:
+
+```vue
+<template>
+    <Button v-if="$page.props.auth.can.update_book" @click="edit">
+        Editar
+    </Button>
+</template>
+```
+
+##### Compartir Permisos con Inertia
+
+En `HandleInertiaRequests.php`:
+
+```php
+public function share(Request $request): array
+{
+    return [
+        'auth' => [
+            'user' => $request->user(),
+            'can' => $request->user() ? [
+                'manage_users' => $request->user()->can('manage users'),
+                'manage_books' => $request->user()->can('manage books'),
+                'approve_loans' => $request->user()->can('approve loans'),
+            ] : [],
+        ],
+    ];
+}
+```
+
 ### Middleware de Autorización
 
 ```php
@@ -2148,6 +2758,232 @@ docs(readme): update installation instructions
 - Detección de préstamos vencidos
 - Historial completo de préstamos
 
+#### ¿Cómo Funciona el Ciclo de Vida de un Préstamo?
+
+El sistema de préstamos usa una **máquina de estados** para controlar las transiciones válidas.
+
+##### Diagrama de Estados
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: checkout()
+
+    pending --> active: approve()
+    pending --> cancelled: cancel()
+
+    active --> returned_pending: markAsReturned()
+    active --> overdue: due_date passed
+    active --> cancelled: cancel()
+
+    overdue --> returned_pending: markAsReturned()
+
+    returned_pending --> returned: confirmReturn()
+
+    returned --> [*]
+    cancelled --> [*]
+
+    note right of pending
+        Solicitud creada
+        awaiting approval
+    end note
+
+    note right of active
+        Préstamo activo
+        usuario tiene el libro
+    end note
+
+    note right of overdue
+        Vencido
+        requires return
+    end note
+
+    note right of returned_pending
+        User marked as returned
+        awaiting confirmation
+    end note
+
+    note right of returned
+        Estado final
+        book available again
+    end note
+```
+
+##### Transiciones de Estado
+
+**1. Creación (pending)**:
+
+```php
+// CartController::checkout()
+$loan = BookLoan::create([
+    'user_id' => $user->id,
+    'physical_copy_id' => $copy->id,
+    'status' => 'pending',
+    'borrowed_at' => null,
+    'due_date' => null,
+    'returned_at' => null,
+]);
+
+// La copia física se marca como reservada
+$copy->update(['status' => 'reserved']);
+
+// Se decrementa el contador del libro
+$book->decrement('available_physical_copies');
+
+// Notificar al admin
+Notification::send(
+    User::role('admin')->get(),
+    new NewLoanRequestNotification($loan)
+);
+```
+
+**2. Aprobación (pending → active)**:
+
+```php
+// Admin\LoanController::approve()
+public function approve(BookLoan $loan, Request $request)
+{
+    // Validar que esté en estado correcto
+    if ($loan->status !== 'pending') {
+        abort(422, 'Solo se pueden aprobar préstamos pendientes');
+    }
+
+    // Calcular fecha de vencimiento
+    $dueDate = $request->due_date ?? now()->addDays(14);
+
+    // Transición de estado
+    DB::transaction(function () use ($loan, $dueDate) {
+        $loan->update([
+            'status' => 'active',
+            'borrowed_at' => now(),
+            'due_date' => $dueDate,
+        ]);
+
+        // Actualizar estado de la copia física
+        $loan->physicalCopy->update(['status' => 'on_loan']);
+
+        // Notificar al usuario
+        $loan->user->notify(new LoanApprovedNotification($loan));
+    });
+
+    return back()->with('success', 'Préstamo aprobado');
+}
+```
+
+**3. Marcado como devuelto (active → returned_pending)**:
+
+```php
+// LoanController::markAsReturned() (Usuario)
+public function markAsReturned(BookLoan $loan)
+{
+    // Solo el dueño puede marcar como devuelto
+    if ($loan->user_id !== auth()->id()) {
+        abort(403);
+    }
+
+    // Debe estar activo u overdue
+    if (!in_array($loan->status, ['active', 'overdue'])) {
+        abort(422, 'No se puede marcar como devuelto');
+    }
+
+    $loan->update(['status' => 'returned_pending']);
+
+    // Notificar al admin para que confirme
+    Notification::send(
+        User::role('admin')->get(),
+        new LoanReturnPendingNotification($loan)
+    );
+
+    return back()->with('success', 'Devolución registrada, pendiente de confirmación');
+}
+```
+
+**4. Confirmación de devolución (returned_pending → returned)**:
+
+```php
+// Admin\LoanController::confirmReturn()
+public function confirmReturn(BookLoan $loan)
+{
+    if ($loan->status !== 'returned_pending') {
+        abort(422, 'El préstamo no está pendiente de confirmación');
+    }
+
+    DB::transaction(function () use ($loan) {
+        // Marcar como devuelto
+        $loan->update([
+            'status' => 'returned',
+            'returned_at' => now(),
+        ]);
+
+        // Liberar copia física
+        $loan->physicalCopy->update(['status' => 'available']);
+
+        // Incrementar copias disponibles
+        $loan->physicalCopy->book->increment('available_physical_copies');
+
+        // Verificar si hay reservas pendientes para este libro
+        $nextReservation = BookReservation::where('book_id', $loan->physicalCopy->book_id)
+            ->where('status', 'pending')
+            ->oldest()
+            ->first();
+
+        if ($nextReservation) {
+            // Marcar reserva como lista
+            $nextReservation->update([
+                'status' => 'ready',
+                'ready_at' => now(),
+                'expires_at' => now()->addDays(3), // 3 días para recoger
+            ]);
+
+            // Notificar al usuario
+            $nextReservation->user->notify(
+                new ReservationReadyNotification($nextReservation)
+            );
+        }
+    });
+
+    return back()->with('success', 'Devolución confirmada');
+}
+```
+
+##### Detección Automática de Vencidos
+
+Un **comando programado** se ejecuta diariamente:
+
+```php
+// app/Console/Kernel.php
+protected function schedule(Schedule $schedule)
+{
+    $schedule->command('loans:check-overdue')->daily();
+}
+```
+
+```php
+// app/Console/Commands/CheckOverdueLoans.php
+class CheckOverdueLoans extends Command
+{
+    public function handle()
+    {
+        // Encontrar préstamos activos vencidos
+        $overdueLoans = BookLoan::where('status', 'active')
+            ->where('due_date', '<', now())
+            ->get();
+
+        foreach ($overdueLoans as $loan) {
+            // Cambiar estado a overdue
+            $loan->update(['status' => 'overdue']);
+
+            // Notificar al usuario
+            $loan->user->notify(new LoanOverdueNotification($loan));
+
+            // Opcional: penalización
+            // $loan->user->increment('overdue_count');
+        }
+
+        $this->info("Procesados {$overdueLoans->count()} préstamos vencidos");
+    }
+}
+```
+
 ### Gestión de Reservas
 
 **Modelos involucrados**: `BookReservation`, `Book`, `User`
@@ -2169,6 +3005,178 @@ docs(readme): update installation instructions
 - Reset automático diario
 - Registro de todas las descargas
 - Estadísticas por libro
+
+#### ¿Cómo Funciona el Control de Límite de Descargas?
+
+El sistema implementa un **contador diario con auto-reset** para evitar abuso.
+
+##### Estructura de Datos
+
+Tabla `users`:
+
+```sql
+CREATE TABLE users (
+    -- ...
+    downloads_today INT DEFAULT 0,
+    last_download_reset DATE NULL,
+    can_download BOOLEAN DEFAULT TRUE
+);
+```
+
+Tabla `user_downloads` (registro histórico):
+
+```sql
+CREATE TABLE user_downloads (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT,
+    book_id BIGINT,
+    downloaded_at TIMESTAMP,
+    ip_address VARCHAR(45),
+    user_agent TEXT
+);
+```
+
+##### Lógica de Verificación
+
+**Método en el modelo User**:
+
+```php
+public function hasReachedDownloadLimit(): bool
+{
+    // 1. Verificar si es un nuevo día
+    if ($this->last_download_reset === null
+        || !$this->last_download_reset->isToday()) {
+
+        // Reset automático
+        $this->update([
+            'downloads_today' => 0,
+            'last_download_reset' => now()->toDateString(),
+        ]);
+
+        return false;
+    }
+
+    // 2. Verificar el límite
+    return $this->downloads_today >= 5;
+}
+
+public function incrementDownloadCount(): void
+{
+    $this->increment('downloads_today');
+}
+```
+
+##### Flujo Completo de Descarga
+
+```php
+// DownloadController::download()
+public function download(Book $book)
+{
+    $user = auth()->user();
+
+    // === VALIDACIONES EN CASCADA ===
+
+    // 1. ¿Usuario tiene permiso general?
+    if (!$user->can_download) {
+        abort(403, 'No tienes permiso para descargar archivos');
+    }
+
+    // 2. ¿Alcanzó el límite diario?
+    if ($user->hasReachedDownloadLimit()) {
+        abort(403, sprintf(
+            'Has alcanzado el límite diario de descargas (5/5). Intenta mañana.'
+        ));
+    }
+
+    // 3. ¿El libro es descargable?
+    if (!$book->isDownloadable()) {
+        abort(404, 'Este libro no está disponible para descarga');
+    }
+
+    // 4. ¿El archivo PDF existe?
+    if (!Storage::exists($book->pdf_file)) {
+        abort(404, 'Archivo no encontrado en el servidor');
+    }
+
+    // === REGISTRO Y CONTADORES ===
+
+    DB::transaction(function () use ($user, $book) {
+        // 5. Registrar en historial
+        UserDownload::create([
+            'user_id' => $user->id,
+            'book_id' => $book->id,
+            'downloaded_at' => now(),
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
+        // 6. Incrementar contador del usuario
+        $user->incrementDownloadCount();
+
+        // 7. Incrementar contador del libro (estadística)
+        $book->increment('downloads_count');
+    });
+
+    // === SERVIR ARCHIVO ===
+
+    // 8. Generar nombre de archivo amigable
+    $filename = Str::slug($book->title) . '.pdf';
+
+    // 9. Enviar archivo al usuario
+    return Storage::download($book->pdf_file, $filename, [
+        'Content-Type' => 'application/pdf',
+    ]);
+}
+```
+
+##### Reset Automático de Contadores
+
+**Opción 1: Lazy reset** (implementado arriba)
+
+Se verifica y resetea cada vez que el usuario intenta descargar:
+
+```
+Usuario intenta descargar
+    ↓
+hasReachedDownloadLimit() se ejecuta
+    ↓
+¿last_download_reset != hoy?
+    ↓ Sí
+Resetear downloads_today = 0
+Actualizar last_download_reset = hoy
+    ↓
+Continuar con la descarga
+```
+
+**Opción 2: Comando programado** (más eficiente)
+
+```php
+// app/Console/Commands/ResetDownloadCounters.php
+class ResetDownloadCounters extends Command
+{
+    public function handle()
+    {
+        // Resetear todos los usuarios que no han sido reseteados hoy
+        $count = User::whereDate('last_download_reset', '<', now()->toDateString())
+            ->update([
+                'downloads_today' => 0,
+                'last_download_reset' => now()->toDateString(),
+            ]);
+
+        $this->info("Reseteados {$count} usuarios");
+    }
+}
+```
+
+Programado en:
+
+```php
+// app/Console/Kernel.php
+protected function schedule(Schedule $schedule)
+{
+    $schedule->command('downloads:reset')->dailyAt('00:00');
+}
+```
 
 ### Gestión de Usuarios
 

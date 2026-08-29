@@ -2,176 +2,365 @@
 // routes/web.php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
+
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UserReservationController;
-use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\DownloadController;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ApprovalPendingController;
+use App\Http\Controllers\AcquisitionController;
 
-// Ruta principal que redirige según autenticación
+use App\Http\Controllers\Auth\OtpController;
+
+
+// ============================================
+// RUTAS DE LOGIN OTP (PASSWORDLESS)
+// ============================================
+
+Route::post(
+    '/login/request-otp',
+    [OtpController::class, 'requestOtp']
+)->name('login.request-otp');
+
+Route::post(
+    '/login/verify-otp',
+    [OtpController::class, 'verifyOtp']
+)->name('login.verify-otp');
+
+
+// ============================================
+// VERIFICACIÓN PÚBLICA DE QR
+// ============================================
+
+/*
+|--------------------------------------------------------------------------
+| Esta ruta NO requiere iniciar sesión.
+|--------------------------------------------------------------------------
+|
+| Cuando una persona escanee un QR, llegará aquí.
+|
+| El parámetro {acquisition} será resuelto automáticamente
+| mediante el public_id/UUID definido en BookAcquisition.
+|
+*/
+
+Route::get(
+    '/verify/acquisitions/{acquisition}',
+    [AcquisitionController::class, 'verify']
+)->name('acquisitions.verify');
+
+
+// ============================================
+// RUTA PRINCIPAL
+// ============================================
+
 Route::get('/', function () {
-    if (auth::check()) {
+    if (Auth::check()) {
         return redirect('/dashboard');
     }
 
     return Inertia::render('Welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
     ]);
 })->name('home');
 
-// NUEVA RUTA: Home que siempre muestra el welcome
+
+// ============================================
+// HOME / WELCOME
+// ============================================
+
 Route::get('/welcome', function () {
     return Inertia::render('Welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-        'isAuthenticated' => auth::check(),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
+        'isAuthenticated' => Auth::check(),
     ]);
 })->name('welcome.page');
 
-// Rutas de Páginas Legales
+
+// ============================================
+// PÁGINAS LEGALES
+// ============================================
+
 Route::get('/terms', function () {
     return Inertia::render('legal/Terms', [
-        'canRegister' => Features::enabled(Features::registration()),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
     ]);
 })->name('terms');
 
+
 Route::get('/privacy', function () {
     return Inertia::render('legal/Privacy', [
-        'canRegister' => Features::enabled(Features::registration()),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
     ]);
 })->name('privacy');
 
+
 Route::get('/cookies', function () {
     return Inertia::render('legal/Cookies', [
-        'canRegister' => Features::enabled(Features::registration()),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
     ]);
 })->name('cookies');
 
+
 Route::get('/usage-policies', function () {
     return Inertia::render('legal/UsagePolicies', [
-        'canRegister' => Features::enabled(Features::registration()),
+        'canRegister' => Features::enabled(
+            Features::registration()
+        ),
     ]);
 })->name('usage-policies');
 
-// Rutas de Reclamaciones
-Route::get('/claims/create', [ClaimController::class, 'create'])->name('claims.create');
-Route::post('/claims', [ClaimController::class, 'store'])->name('claims.store');
 
-// Dashboard - solo para usuarios autenticados y activos
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'ensure_active'])
+// ============================================
+// RECLAMACIONES
+// ============================================
+
+Route::get(
+    '/claims/create',
+    [ClaimController::class, 'create']
+)->name('claims.create');
+
+
+Route::post(
+    '/claims',
+    [ClaimController::class, 'store']
+)->name('claims.store');
+
+
+// ============================================
+// DASHBOARD
+// ============================================
+
+Route::get(
+    '/dashboard',
+    [DashboardController::class, 'index']
+)
+    ->middleware([
+        'auth',
+        'ensure_active',
+    ])
     ->name('dashboard');
 
-// Ruta para usuarios pendientes de aprobación
-Route::get('/approval-pending', [ApprovalPendingController::class, 'show'])
+
+// ============================================
+// USUARIOS PENDIENTES DE APROBACIÓN
+// ============================================
+
+Route::get(
+    '/approval-pending',
+    [ApprovalPendingController::class, 'show']
+)
     ->middleware(['auth'])
     ->name('approval.pending');
 
-// ============================================
-// RUTAS DE CATÁLOGO DE LIBROS (PÚBLICAS)
-// ============================================
-
-// Catálogo de libros - acceso público
-Route::get('/books', [BookController::class, 'index'])
-    ->name('books.index');
-
-// Detalle de un libro - acceso público
-Route::get('/books/{book}', [BookController::class, 'show'])
-    ->name('books.show');
-
-// Búsqueda de libros - requiere autenticación
-Route::middleware(['auth', 'verified', 'ensure_active'])->group(function () {
-    Route::get('/search', [BookController::class, 'search'])
-        ->name('books.search');
-});
 
 // ============================================
-// RUTAS DE CARRITO DE PRÉSTAMOS
+// CATÁLOGO DE LIBROS - PÚBLICO
 // ============================================
 
-Route::middleware(['auth', 'verified', 'ensure_active'])->group(function () {
-    // Ver carrito
-    Route::get('/cart', [CartController::class, 'index'])
-        ->name('cart.index');
+// Listado de libros
+Route::get(
+    '/books',
+    [BookController::class, 'index']
+)->name('books.index');
 
-    // Agregar libro al carrito
-    Route::post('/cart/add/{book}', [CartController::class, 'add'])
-        ->name('cart.add');
 
-    // Remover libro del carrito
-    Route::delete('/cart/remove/{book}', [CartController::class, 'remove'])
-        ->name('cart.remove');
+// Detalle del libro
+Route::get(
+    '/books/{book}',
+    [BookController::class, 'show']
+)->name('books.show');
 
-    // Obtener items del carrito
-    Route::get('/cart/items', [CartController::class, 'getItems'])
-        ->name('cart.items');
 
-    // Proceso de checkout
-    Route::post('/cart/checkout', [CartController::class, 'checkout'])
-        ->name('cart.checkout');
+// ============================================
+// BÚSQUEDA - USUARIO AUTENTICADO
+// ============================================
 
-    // Limpiar carrito
-    Route::delete('/cart/clear', [CartController::class, 'clear'])
-        ->name('cart.clear');
+Route::middleware([
+    'auth',
+    'verified',
+    'ensure_active',
+])->group(function () {
 
-    // ============================================
-    // RUTAS DE PRÉSTAMOS
-    // ============================================
-
-    // Ver mis préstamos
-    Route::get('/loans', [\App\Http\Controllers\LoanController::class, 'index'])
-        ->name('loans.index');
-
-    // Solicitar renovación de préstamo (opcional)
-    Route::post('/loans/{loan}/renew', [\App\Http\Controllers\LoanController::class, 'requestRenewal'])
-        ->name('loans.renew');
-
-    // Marcar como devuelto (Self-return)
-    Route::post('/loans/{loan}/return', [\App\Http\Controllers\LoanController::class, 'markAsReturned'])
-        ->name('loans.return');
-
-    // ============================================
-    // RUTAS DE RESERVAS DE LIBROS
-    // ============================================
-
-    // Ver mis reservas (Panel del usuario)
-    Route::get('/reservations', [UserReservationController::class, 'index'])
-        ->name('reservations.index');
-
-    // Crear nueva reserva
-    Route::post('/reservations', [ReservationController::class, 'store'])
-        ->name('reservations.store');
-
-    // Cancelar reserva
-    Route::delete('/reservations/{reservation}', [UserReservationController::class, 'destroy'])
-        ->name('reservations.destroy');
-
-    // ============================================
-    // RUTAS DE DESCARGAS DE LIBROS
-    // ============================================
-
-    // Registrar y descargar PDF
-    Route::post('/downloads', [DownloadController::class, 'download'])
-        ->name('downloads.register');
-
-    // Stream directo de PDF (alternativo)
-    Route::get('/downloads/{book}/stream', [DownloadController::class, 'stream'])
-        ->name('downloads.stream');
-
+    Route::get(
+        '/search',
+        [BookController::class, 'search']
+    )->name('books.search');
 
 });
 
-// Ruta para ejecutar migraciones (Solo Admin)
-Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
+
+// ============================================
+// ÁREA DEL USUARIO AUTENTICADO
+// ============================================
+
+Route::middleware([
+    'auth',
+    'verified',
+    'ensure_active',
+])->group(function () {
+
+
+    // ========================================
+    // CARRITO
+    // ========================================
+
+    Route::get(
+        '/cart',
+        [CartController::class, 'index']
+    )->name('cart.index');
+
+
+    Route::post(
+        '/cart/add/{book}',
+        [CartController::class, 'add']
+    )->name('cart.add');
+
+
+    Route::delete(
+        '/cart/remove/{book}',
+        [CartController::class, 'remove']
+    )->name('cart.remove');
+
+
+    Route::get(
+        '/cart/items',
+        [CartController::class, 'getItems']
+    )->name('cart.items');
+
+
+    Route::post(
+        '/cart/checkout',
+        [CartController::class, 'checkout']
+    )->name('cart.checkout');
+
+
+    Route::delete(
+        '/cart/clear',
+        [CartController::class, 'clear']
+    )->name('cart.clear');
+
+
+    // ========================================
+    // PRÉSTAMOS
+    // ========================================
+
+    Route::get(
+        '/loans',
+        [\App\Http\Controllers\LoanController::class, 'index']
+    )->name('loans.index');
+
+
+    Route::post(
+        '/loans/{loan}/renew',
+        [
+            \App\Http\Controllers\LoanController::class,
+            'requestRenewal'
+        ]
+    )->name('loans.renew');
+
+
+    Route::post(
+        '/loans/{loan}/return',
+        [
+            \App\Http\Controllers\LoanController::class,
+            'markAsReturned'
+        ]
+    )->name('loans.return');
+
+
+    // ========================================
+    // ADQUISICIONES / QR
+    // ========================================
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mis adquisiciones
+    |--------------------------------------------------------------------------
+    |
+    | Aquí el usuario autenticado podrá consultar
+    | todos los QR generados para sus operaciones.
+    |
+    */
+
+    Route::get(
+        '/acquisitions',
+        [AcquisitionController::class, 'index']
+    )->name('acquisitions.index');
+
+
+    // ========================================
+    // RESERVAS
+    // ========================================
+
+    Route::get(
+        '/reservations',
+        [UserReservationController::class, 'index']
+    )->name('reservations.index');
+
+
+    Route::post(
+        '/reservations',
+        [ReservationController::class, 'store']
+    )->name('reservations.store');
+
+
+    Route::delete(
+        '/reservations/{reservation}',
+        [UserReservationController::class, 'destroy']
+    )->name('reservations.destroy');
+
+
+    // ========================================
+    // DESCARGAS DIGITALES
+    // ========================================
+
+    Route::post(
+        '/downloads',
+        [DownloadController::class, 'download']
+    )->name('downloads.register');
+
+
+    Route::get(
+        '/downloads/{book}/stream',
+        [DownloadController::class, 'stream']
+    )->name('downloads.stream');
+
+});
+
+
+// ============================================
+// HERRAMIENTAS DEL SISTEMA - SOLO ADMIN
+// ============================================
+
+Route::middleware([
+    'auth',
+    'verified',
+    'role:admin',
+])->group(function () {
 
     Route::get('/clear', function () {
+
         try {
+
             Artisan::call('config:clear');
             Artisan::call('cache:clear');
             Artisan::call('view:clear');
@@ -179,36 +368,58 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Clear aplicado correctamente'
+                'message' => 'Clear aplicado correctamente',
             ]);
-        } catch (Exception $e) {
+
+        } catch (\Exception $e) {
+
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
+
         }
+
     });
 
+
     Route::get('/admin/system/migrate', function () {
+
         try {
-            Artisan::call('migrate', ['--force' => true]);
+
+            Artisan::call('migrate', [
+                '--force' => true,
+            ]);
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Migraciones ejecutadas correctamente',
-                'output' => Artisan::output()
+                'output' => Artisan::output(),
             ]);
-        } catch (Exception $e) {
+
+        } catch (\Exception $e) {
+
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
+
         }
+
     });
+
 });
 
+
+// ============================================
+// RUTAS ADMINISTRATIVAS
 // ============================================
 
-// Incluir rutas del admin
 require_once __DIR__ . '/admin.php';
+
+
+// ============================================
+// CONFIGURACIÓN DE USUARIO
+// ============================================
 
 require_once __DIR__ . '/settings.php';

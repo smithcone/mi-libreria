@@ -3,7 +3,7 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     BookMarked,
@@ -18,8 +18,10 @@ import {
     UserPlus,
     Users,
     Zap,
+    X, // Importamos la X para cerrar el Drawer
 } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
+import VueApexCharts from 'vue3-apexcharts'; // Importamos la librería de gráficos
 
 defineProps<{
     stats: {
@@ -58,8 +60,70 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-// Estado para animaciones
+// Estado para animaciones iniciales
 const isVisible = ref(false);
+
+// ===============================================
+// 1. CONFIGURACIÓN DEL GRÁFICO (APEXCHARTS)
+// ===============================================
+const chartSeries = ref([
+    {
+        name: 'Préstamos',
+        data: [12, 19, 15, 25, 18, 30, 22] // Puedes conectar esto a tu backend luego
+    },
+    {
+        name: 'Devoluciones',
+        data: [8, 15, 12, 18, 20, 15, 28]
+    }
+]);
+
+const chartOptions = ref({
+    chart: {
+        type: 'area',
+        height: 320,
+        toolbar: { show: false },
+        background: 'transparent',
+        fontFamily: 'Inter, sans-serif',
+    },
+    colors: ['#8b5cf6', '#10b981'], // Morado y Verde
+    stroke: { curve: 'smooth', width: 2 },
+    theme: { mode: 'dark' },
+    xaxis: {
+        categories: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+        labels: { style: { colors: '#94a3b8' } },
+        axisBorder: { show: false },
+        axisTicks: { show: false }
+    },
+    yaxis: {
+        labels: { style: { colors: '#94a3b8' } }
+    },
+    grid: {
+        borderColor: '#1e293b',
+        strokeDashArray: 4,
+    },
+    dataLabels: { enabled: false },
+    tooltip: { theme: 'dark' },
+    legend: { position: 'top', horizontalAlign: 'right' }
+});
+
+// ===============================================
+// 2. LÓGICA DEL PANEL LATERAL (DRAWER)
+// ===============================================
+const isDrawerOpen = ref(false);
+const selectedActivity = ref<any>(null);
+
+const openDrawer = (activity: any) => {
+    selectedActivity.value = activity;
+    isDrawerOpen.value = true;
+};
+
+const closeDrawer = () => {
+    isDrawerOpen.value = false;
+    // Limpiamos los datos después de que termine la animación
+    setTimeout(() => {
+        selectedActivity.value = null;
+    }, 300);
+};
 
 onMounted(() => {
     setTimeout(() => {
@@ -103,28 +167,19 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="mb-2 text-sm font-medium text-muted-foreground">
-                                    Total Libros
-                                </p>
-                                <p class="text-3xl font-bold text-foreground">
-                                    {{ stats.total_books }}
-                                </p>
-                                <div class="mt-2 flex items-center gap-1 text-xs"
-                                    :class="stats.trends.books >= 0 ? 'text-success' : 'text-destructive'">
+                                <p class="mb-2 text-sm font-medium text-muted-foreground">Total Libros</p>
+                                <p class="text-3xl font-bold text-foreground">{{ stats.total_books }}</p>
+                                <div class="mt-2 flex items-center gap-1 text-xs" :class="stats.trends.books >= 0 ? 'text-success' : 'text-destructive'">
                                     <TrendingUp class="h-3 w-3" :class="{ 'rotate-180': stats.trends.books < 0 }" />
-                                    <span>{{ stats.trends.books > 0 ? '+' : '' }}{{ stats.trends.books }}% este
-                                        mes</span>
+                                    <span>{{ stats.trends.books > 0 ? '+' : '' }}{{ stats.trends.books }}% este mes</span>
                                 </div>
                             </div>
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
                                 <BookOpen class="h-6 w-6 text-primary" />
                             </div>
                         </div>
                     </div>
-                    <div
-                        class="h-1 w-0 bg-gradient-to-r from-primary to-primary/60 transition-all duration-500 group-hover:w-full">
-                    </div>
+                    <div class="h-1 w-0 bg-gradient-to-r from-primary to-primary/60 transition-all duration-500 group-hover:w-full"></div>
                 </div>
 
                 <!-- Total Usuarios -->
@@ -133,28 +188,19 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="mb-2 text-sm font-medium text-muted-foreground">
-                                    Total Usuarios
-                                </p>
-                                <p class="text-3xl font-bold text-foreground">
-                                    {{ stats.total_users }}
-                                </p>
-                                <div class="mt-2 flex items-center gap-1 text-xs"
-                                    :class="stats.trends.users >= 0 ? 'text-success' : 'text-destructive'">
+                                <p class="mb-2 text-sm font-medium text-muted-foreground">Total Usuarios</p>
+                                <p class="text-3xl font-bold text-foreground">{{ stats.total_users }}</p>
+                                <div class="mt-2 flex items-center gap-1 text-xs" :class="stats.trends.users >= 0 ? 'text-success' : 'text-destructive'">
                                     <TrendingUp class="h-3 w-3" :class="{ 'rotate-180': stats.trends.users < 0 }" />
-                                    <span>{{ stats.trends.users > 0 ? '+' : '' }}{{ stats.trends.users }}% este
-                                        mes</span>
+                                    <span>{{ stats.trends.users > 0 ? '+' : '' }}{{ stats.trends.users }}% este mes</span>
                                 </div>
                             </div>
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
                                 <Users class="h-6 w-6 text-secondary" />
                             </div>
                         </div>
                     </div>
-                    <div
-                        class="h-1 w-0 bg-gradient-to-r from-secondary to-secondary/60 transition-all duration-500 group-hover:w-full">
-                    </div>
+                    <div class="h-1 w-0 bg-gradient-to-r from-secondary to-secondary/60 transition-all duration-500 group-hover:w-full"></div>
                 </div>
 
                 <!-- Total Descargas -->
@@ -163,28 +209,19 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="mb-2 text-sm font-medium text-muted-foreground">
-                                    Total Descargas
-                                </p>
-                                <p class="text-3xl font-bold text-foreground">
-                                    {{ stats.total_downloads }}
-                                </p>
-                                <div class="mt-2 flex items-center gap-1 text-xs"
-                                    :class="stats.trends.downloads >= 0 ? 'text-success' : 'text-destructive'">
+                                <p class="mb-2 text-sm font-medium text-muted-foreground">Total Descargas</p>
+                                <p class="text-3xl font-bold text-foreground">{{ stats.total_downloads }}</p>
+                                <div class="mt-2 flex items-center gap-1 text-xs" :class="stats.trends.downloads >= 0 ? 'text-success' : 'text-destructive'">
                                     <TrendingUp class="h-3 w-3" :class="{ 'rotate-180': stats.trends.downloads < 0 }" />
-                                    <span>{{ stats.trends.downloads > 0 ? '+' : '' }}{{ stats.trends.downloads }}% este
-                                        mes</span>
+                                    <span>{{ stats.trends.downloads > 0 ? '+' : '' }}{{ stats.trends.downloads }}% este mes</span>
                                 </div>
                             </div>
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
                                 <Download class="h-6 w-6 text-primary" />
                             </div>
                         </div>
                     </div>
-                    <div
-                        class="h-1 w-0 bg-gradient-to-r from-primary to-primary/60 transition-all duration-500 group-hover:w-full">
-                    </div>
+                    <div class="h-1 w-0 bg-gradient-to-r from-primary to-primary/60 transition-all duration-500 group-hover:w-full"></div>
                 </div>
 
                 <!-- Préstamos Activos -->
@@ -193,186 +230,148 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="mb-2 text-sm font-medium text-muted-foreground">
-                                    Préstamos Activos
-                                </p>
-                                <p class="text-3xl font-bold text-foreground">
-                                    {{ stats.active_loans }}
-                                </p>
+                                <p class="mb-2 text-sm font-medium text-muted-foreground">Préstamos Activos</p>
+                                <p class="text-3xl font-bold text-foreground">{{ stats.active_loans }}</p>
                                 <div class="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                                     <Clock class="h-3 w-3" />
-                                    <span>{{
-                                        stats.pending_reservations
-                                        }}
-                                        pendientes</span>
+                                    <span>{{ stats.pending_reservations }} reservas pendientes</span>
                                 </div>
                             </div>
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
                                 <BookMarked class="h-6 w-6 text-secondary" />
                             </div>
                         </div>
                     </div>
-                    <div
-                        class="h-1 w-0 bg-gradient-to-r from-secondary to-secondary/60 transition-all duration-500 group-hover:w-full">
-                    </div>
+                    <div class="h-1 w-0 bg-gradient-to-r from-secondary to-secondary/60 transition-all duration-500 group-hover:w-full"></div>
                 </div>
             </div>
 
-            <!-- Quick Actions & Charts Grid -->
+            <!-- GRÁFICO MODERNO -->
+            <div class="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm animate-slide-up" :class="{ 'animate-in': isVisible }" style="animation-delay: 0.5s">
+                <h3 class="mb-4 text-lg font-semibold text-foreground">Flujo de Movimientos (Últimos 7 días)</h3>
+                <VueApexCharts type="area" height="320" :options="chartOptions" :series="chartSeries" />
+            </div>
+
+            <!-- Quick Actions & Recent Activity -->
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <!-- Quick Actions -->
+                <!-- Acciones Rápidas -->
                 <div class="lg:col-span-2">
                     <div class="animate-slide-up rounded-xl border border-border bg-card p-6 shadow-lg"
-                        :class="{ 'animate-in': isVisible }" style="animation-delay: 0.5s">
+                        :class="{ 'animate-in': isVisible }" style="animation-delay: 0.6s">
                         <div class="mb-6 flex items-center justify-between">
-                            <h2 class="text-xl font-bold text-foreground">
-                                Acciones Rápidas
-                            </h2>
+                            <h2 class="text-xl font-bold text-foreground">Acciones Rápidas</h2>
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <a href="/admin/books"
-                                class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                </div>
+                            <a href="/admin/books" class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md">
                                 <div class="relative z-10 flex items-center justify-between">
                                     <div class="flex items-center gap-4">
-                                        <div
-                                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
                                             <Plus class="h-6 w-6 text-primary" />
                                         </div>
                                         <div>
-                                            <h3
-                                                class="font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">
-                                                Gestionar Libros
-                                            </h3>
-                                            <p class="text-sm text-muted-foreground">
-                                                Agregar, editar o eliminar
-                                                libros
-                                            </p>
+                                            <h3 class="font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">Gestionar Libros</h3>
+                                            <p class="text-sm text-muted-foreground">Agregar, editar o eliminar</p>
                                         </div>
                                     </div>
-                                    <ArrowRight
-                                        class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary" />
+                                    <ArrowRight class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary" />
                                 </div>
                             </a>
-
-                            <a href="/admin/users"
-                                class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/50 hover:shadow-md">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-r from-secondary/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                </div>
+                            <a href="/admin/users" class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/50 hover:shadow-md">
                                 <div class="relative z-10 flex items-center justify-between">
                                     <div class="flex items-center gap-4">
-                                        <div
-                                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
                                             <UserPlus class="h-6 w-6 text-secondary" />
                                         </div>
                                         <div>
-                                            <h3
-                                                class="font-semibold text-foreground transition-colors duration-300 group-hover:text-secondary">
-                                                Gestionar Usuarios
-                                            </h3>
-                                            <p class="text-sm text-muted-foreground">
-                                                Administrar cuentas de usuarios
-                                            </p>
+                                            <h3 class="font-semibold text-foreground transition-colors duration-300 group-hover:text-secondary">Gestionar Usuarios</h3>
+                                            <p class="text-sm text-muted-foreground">Administrar cuentas</p>
                                         </div>
                                     </div>
-                                    <ArrowRight
-                                        class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-secondary" />
+                                    <ArrowRight class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-secondary" />
                                 </div>
                             </a>
-
-                            <a href="/admin/loans"
-                                class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                </div>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <div class="flex items-center gap-4">
-                                        <div
-                                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:scale-110">
-                                            <FileText class="h-6 w-6 text-primary" />
-                                        </div>
-                                        <div>
-                                            <h3
-                                                class="font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">
-                                                Ver Préstamos
-                                            </h3>
-                                            <p class="text-sm text-muted-foreground">
-                                                Gestionar sistema de préstamos
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <ArrowRight
-                                        class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary" />
-                                </div>
-                            </a>
-
-                            <a href="/admin/reservations"
-                                class="group relative overflow-hidden rounded-xl border border-border bg-background p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/50 hover:shadow-md">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-r from-secondary/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                </div>
-                                <div class="relative z-10 flex items-center justify-between">
-                                    <div class="flex items-center gap-4">
-                                        <div
-                                            class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 transition-transform duration-300 group-hover:scale-110">
-                                            <Clock class="h-6 w-6 text-secondary" />
-                                        </div>
-                                        <div>
-                                            <h3
-                                                class="font-semibold text-foreground transition-colors duration-300 group-hover:text-secondary">
-                                                Gestionar Reservas
-                                            </h3>
-                                            <p class="text-sm text-muted-foreground">
-                                                Ver y administrar reservas
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <ArrowRight
-                                        class="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-secondary" />
-                                </div>
-                            </a>
+                            <!-- Puedes agregar más acciones aquí -->
                         </div>
                     </div>
                 </div>
 
-                <!-- System Status -->
+                <!-- Actividad Reciente (AHORA ABRE EL DRAWER) -->
                 <div class="space-y-8">
-                    <!-- Recent Activity -->
                     <div class="animate-slide-up rounded-xl border border-border bg-card p-6 shadow-lg"
                         :class="{ 'animate-in': isVisible }" style="animation-delay: 0.7s">
-                        <h3 class="mb-4 text-lg font-semibold text-foreground">
-                            Actividad Reciente
-                        </h3>
+                        <h3 class="mb-4 text-lg font-semibold text-foreground">Actividad Reciente</h3>
                         <div class="space-y-3">
-                            <div class="space-y-3">
-                                <div v-for="(activity, index) in stats.recent_activity" :key="index"
-                                    class="flex items-center gap-3 rounded-lg p-2 transition-colors duration-200 hover:bg-accent">
-                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg" :class="{
-                                        'bg-primary/10': activity.type === 'download' || activity.type === 'book_added',
-                                        'bg-secondary/10': activity.type === 'user_registered'
-                                    }">
-                                        <Download v-if="activity.type === 'download'" class="h-4 w-4 text-primary" />
-                                        <BookOpen v-else-if="activity.type === 'book_added'"
-                                            class="h-4 w-4 text-primary" />
-                                        <Users v-else-if="activity.type === 'user_registered'"
-                                            class="h-4 w-4 text-secondary" />
-                                    </div>
-                                    <div class="flex-1">
-                                        <p class="text-sm font-medium text-foreground">
-                                            {{ activity.title }}
-                                        </p>
-                                        <p class="text-xs text-muted-foreground">
-                                            {{ activity.description }} • {{ activity.time_ago }}
-                                        </p>
+                            <button v-for="(activity, index) in stats.recent_activity" :key="index" @click="openDrawer(activity)"
+                                class="w-full text-left flex items-center gap-3 rounded-lg p-2 transition-colors duration-200 hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer">
+                                
+                                <div class="flex h-8 w-8 items-center justify-center rounded-lg" :class="{
+                                    'bg-primary/10': activity.type === 'download' || activity.type === 'book_added',
+                                    'bg-secondary/10': activity.type === 'user_registered'
+                                }">
+                                    <Download v-if="activity.type === 'download'" class="h-4 w-4 text-primary" />
+                                    <BookOpen v-else-if="activity.type === 'book_added'" class="h-4 w-4 text-primary" />
+                                    <Users v-else-if="activity.type === 'user_registered'" class="h-4 w-4 text-secondary" />
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-foreground">{{ activity.title }}</p>
+                                    <p class="text-xs text-muted-foreground">{{ activity.description }} • {{ activity.time_ago }}</p>
+                                </div>
+                            </button>
+                            
+                            <div v-if="stats.recent_activity.length === 0" class="text-center text-sm text-muted-foreground py-4">
+                                No hay actividad reciente.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================== -->
+        <!-- PANEL LATERAL (DRAWER) -->
+        <!-- =============================================== -->
+        <div v-if="isDrawerOpen" class="fixed inset-0 z-50 overflow-hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+            <!-- Fondo oscuro difuminado -->
+            <div class="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity" @click="closeDrawer"></div>
+            
+            <div class="fixed inset-y-0 right-0 flex max-w-full pl-10">
+                <!-- Panel deslizable -->
+                <div class="w-screen max-w-md transform transition-transform duration-500 ease-in-out bg-card shadow-2xl border-l border-border" 
+                     :class="isDrawerOpen ? 'translate-x-0' : 'translate-x-full'">
+                    
+                    <div class="flex h-full flex-col overflow-y-scroll py-6 px-4 sm:px-6">
+                        <!-- Cabecera del Panel -->
+                        <div class="flex items-start justify-between border-b border-border pb-4">
+                            <h2 class="text-xl font-bold text-foreground">Detalle de Actividad</h2>
+                            <button @click="closeDrawer" class="rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground p-1 transition-colors">
+                                <X class="h-6 w-6" />
+                            </button>
+                        </div>
+                        
+                        <!-- Contenido Dinámico del Panel -->
+                        <div class="relative mt-6 flex-1" v-if="selectedActivity">
+                            <div class="space-y-6">
+                                <div>
+                                    <span class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                                        {{ selectedActivity.type.replace('_', ' ').toUpperCase() }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-foreground">{{ selectedActivity.title }}</h3>
+                                    <p class="mt-2 text-base text-muted-foreground">{{ selectedActivity.description }}</p>
+                                </div>
+                                <div class="rounded-xl border border-border bg-muted/20 p-4">
+                                    <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <Clock class="h-4 w-4" />
+                                        <span>Registrado el {{ selectedActivity.time }} ({{ selectedActivity.time_ago }})</span>
                                     </div>
                                 </div>
-                                <div v-if="stats.recent_activity.length === 0"
-                                    class="text-center text-sm text-muted-foreground py-4">
-                                    No hay actividad reciente.
+                                
+                                <!-- Botones de acción dentro del Drawer -->
+                                <div class="pt-4 border-t border-border">
+                                    <button @click="closeDrawer" class="w-full rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                                        Marcar como revisado
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -395,13 +394,11 @@ onMounted(() => {
     transform: translateY(0);
 }
 
-/* Custom animations for the stats cards */
 @keyframes fadeInUp {
     from {
         opacity: 0;
         transform: translateY(30px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -410,15 +407,5 @@ onMounted(() => {
 
 .animate-fade-in-up {
     animation: fadeInUp 0.6s ease-out forwards;
-}
-
-/* Gradient text for highlights */
-.gradient-text {
-    background: linear-gradient(135deg,
-            var(--primary) 0%,
-            var(--secondary) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
 }
 </style>
