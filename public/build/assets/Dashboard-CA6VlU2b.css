@@ -1,0 +1,1 @@
+.animate-slide-up[data-v-c95a58b3]{opacity:0;transform:translateY(20px);transition:all .6s ease-out}.animate-slide-up.animate-in[data-v-c95a58b3]{opacity:1;transform:translateY(0)}@keyframes fadeInUp-c95a58b3{0%{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}.animate-fade-in-up[data-v-c95a58b3]{animation:fadeInUp-c95a58b3 .6s ease-out forwards}
