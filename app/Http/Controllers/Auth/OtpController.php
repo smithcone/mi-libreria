@@ -16,7 +16,6 @@ class OtpController extends Controller
     public function requestOtp(Request $request)
     {
         $request->validate([
-            // AQUÍ ESTÁ EL CAMBIO: Le decimos que busque en la columna institutional_email
             'email' => 'required|email|exists:users,institutional_email'
         ], [
             'email.exists' => 'Este correo institucional no está registrado en el sistema.'
@@ -34,7 +33,7 @@ class OtpController extends Controller
     }
 
     // Paso 2: Verificar e Iniciar Sesión
-  public function verifyOtp(Request $request)
+    public function verifyOtp(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
@@ -43,21 +42,22 @@ class OtpController extends Controller
 
         $cachedCode = Cache::get('otp_' . $request->email);
 
-        // --- MODO DESARROLLO: Código maestro para el equipo ---
-        // Verifica si están en local y si el código ingresado es 123456
-        $isMasterCode = app()->environment('local') && $request->code === '123456';
-
-        // Si NO es el código maestro, hace la validación normal estricta
-        if (!$isMasterCode && (!$cachedCode || strtoupper($cachedCode) !== strtoupper($request->code))) {
+        if (!$cachedCode || strtoupper($cachedCode) !== strtoupper($request->code)) {
             return back()->withErrors([
                 'code' => 'El código de seguridad es incorrecto o ha expirado.'
             ]);
         }
-        // ------------------------------------------------------
 
         $user = User::where('institutional_email', $request->email)->first();
-        Auth::login($user);
+        if (!$user) {
+            $user = User::where('email', $request->email)->first();
+        }
 
+        if (!$user) {
+            return back()->withErrors(['code' => 'Usuario no encontrado.']);
+        }
+
+        Auth::login($user);
         Cache::forget('otp_' . $request->email);
 
         if ($user->hasRole('admin') || $user->hasRole('librarian')) {
