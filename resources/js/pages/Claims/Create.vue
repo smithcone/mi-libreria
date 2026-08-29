@@ -162,7 +162,7 @@ const handleDrop = (e: DragEvent) => {
                             </div>
 
                             <div class="flex justify-end">
-                                <Button type="submit" :disabled="form.processing">
+                                <Button type="submit" :disabled="form.processing" class="w-full sm:w-auto">
                                     Enviar Reclamo
                                 </Button>
                             </div>

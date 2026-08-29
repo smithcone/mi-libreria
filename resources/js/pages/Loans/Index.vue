@@ -195,17 +195,17 @@ usePolling(3000, ['activeLoans', 'loanHistory', 'stats']);
 
         <Head title="Mis Préstamos" />
 
-        <div class="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="container mx-auto px-4 py-4 sm:py-6 sm:px-6 lg:px-8">
             <!-- Header -->
             <div class="mb-6">
-                <h1 class="text-3xl font-bold tracking-tight">Mis Préstamos</h1>
-                <p class="mt-2 text-muted-foreground">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Mis Préstamos</h1>
+                <p class="mt-1 sm:mt-2 text-muted-foreground text-sm sm:text-base">
                     Gestiona y revisa el estado de tus préstamos de libros
                 </p>
             </div>
 
             <!-- Stats Cards -->
-            <div class="mb-6 grid gap-4 md:grid-cols-3">
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Total Préstamos</CardTitle>

@@ -246,18 +246,18 @@ const cancelReservation = async (reservationId: number) => {
 
         <Head title="Mis Reservas" />
 
-        <div class="container mx-auto max-w-7xl px-4 py-8">
+        <div class="container mx-auto max-w-7xl px-4 py-4 sm:py-8">
             <!-- Header -->
-            <div class="mb-8">
+            <div class="mb-6 sm:mb-8">
                 <div class="mb-2 flex items-center gap-3">
-                    <div class="rounded-xl bg-primary/10 p-3">
-                        <BookMarked class="h-8 w-8 text-primary" />
+                    <div class="rounded-xl bg-primary/10 p-2.5 sm:p-3 shrink-0">
+                        <BookMarked class="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                     </div>
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Mis Reservas
                         </h1>
-                        <p class="text-muted-foreground">
+                        <p class="text-muted-foreground text-sm sm:text-base">
                             Gestiona tus reservas de libros
                         </p>
                     </div>
@@ -282,7 +282,7 @@ const cancelReservation = async (reservationId: number) => {
             </div>
 
             <!-- Estadísticas -->
-            <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div class="mb-6 sm:mb-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6">
                 <!-- Total -->
                 <div class="rounded-xl border border-border bg-card p-4 shadow-sm">
                     <p class="mb-1 text-xs text-muted-foreground">Total</p>

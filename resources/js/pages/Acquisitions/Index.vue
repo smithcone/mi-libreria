@@ -90,20 +90,20 @@ const statusName = (acquisition: Acquisition): string => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Mis adquisiciones" />
 
-        <div class="container mx-auto max-w-7xl px-4 py-8">
+        <div class="container mx-auto max-w-7xl px-4 py-4 sm:py-8">
             <!-- Encabezado -->
-            <div class="mb-8">
+            <div class="mb-6 sm:mb-8">
                 <div class="flex items-center gap-3">
-                    <div class="rounded-xl bg-primary/10 p-3">
-                        <QrCode class="h-8 w-8 text-primary" />
+                    <div class="rounded-xl bg-primary/10 p-2.5 sm:p-3 shrink-0">
+                        <QrCode class="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                     </div>
 
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Mis adquisiciones
                         </h1>
 
-                        <p class="text-muted-foreground">
+                        <p class="text-muted-foreground text-sm sm:text-base">
                             Consulta el QR único generado para cada operación.
                         </p>
                     </div>

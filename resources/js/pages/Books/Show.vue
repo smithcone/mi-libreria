@@ -361,24 +361,24 @@ const handleDownload = async () => {
     <Head :title="book.title" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Back Button -->
             <Link
                 href="/books"
-                class="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                class="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground text-sm"
             >
                 <ChevronLeft class="h-4 w-4" />
                 Volver al catálogo
             </Link>
 
             <!-- Main Content -->
-            <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-3">
                 <!-- Left Column: Cover Image -->
                 <div class="space-y-6 lg:col-span-1">
-                    <div class="sticky top-6">
+                    <div class="lg:sticky lg:top-6 max-w-xs mx-auto lg:max-w-none">
                         <!-- Cover -->
                         <div
-                            class="relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-muted shadow-2xl"
+                            class="relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-muted shadow-2xl mb-4"
                         >
                             <img
                                 :src="coverImageUrl"
@@ -445,7 +445,7 @@ const handleDownload = async () => {
                 <div class="space-y-6 lg:col-span-2">
                     <!-- Title & Basic Info -->
                     <div>
-                        <h1 class="mb-4 text-4xl font-bold text-foreground">
+                        <h1 class="mb-4 text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
                             {{ book.title }}
                         </h1>
 

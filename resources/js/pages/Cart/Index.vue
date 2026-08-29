@@ -142,15 +142,15 @@ const getAuthorNames = (book: CartItem): string => {
     <Head title="Mi Carrito de Préstamos" />
 
     <AppLayout>
-        <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
             <!-- Header -->
-            <div class="mb-8">
+            <div class="mb-6 sm:mb-8">
                 <div class="mb-2 flex items-center gap-3">
-                    <div class="rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 p-2">
+                    <div class="rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 p-2 shrink-0">
                         <ShoppingCart class="h-6 w-6 text-white" />
                     </div>
                     <div>
-                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                             Mi Carrito de Préstamos
                         </h1>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">

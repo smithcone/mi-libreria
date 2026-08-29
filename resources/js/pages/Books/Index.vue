@@ -128,25 +128,25 @@ const resultText = computed(() => {
     <Head title="Catálogo de Libros" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="flex items-center gap-3 text-4xl font-bold text-foreground">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                            <Library class="h-6 w-6 text-primary" />
+                    <h1 class="flex items-center gap-3 text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
+                        <div class="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-primary/10 shrink-0">
+                            <Library class="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                         </div>
                         Catálogo de Libros
                     </h1>
-                    <p class="mt-2 flex items-center gap-2 text-muted-foreground">
-                        <BookOpen class="h-4 w-4" />
-                        Explora nuestra colección de libros físicos y digitales
+                    <p class="mt-2 flex items-center gap-2 text-muted-foreground text-sm">
+                        <BookOpen class="h-4 w-4 shrink-0" />
+                        <span>Explora nuestra colección de libros físicos y digitales</span>
                     </p>
                 </div>
 
                 <!-- Stats Badge -->
                 <div
-                    class="hidden items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-6 py-3 text-primary md:flex">
+                    class="hidden items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-6 py-3 text-primary md:flex shrink-0">
                     <Sparkles class="h-5 w-5" />
                     <div class="text-right">
                         <p class="text-2xl font-bold">{{ totalBooks }}</p>
@@ -169,7 +169,7 @@ const resultText = computed(() => {
 
             <!-- Books Grid -->
             <div v-if="hasBooks"
-                class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
 
                 <BookCard v-for="book in books.data" :key="book.id" :book="book"
                     :user-has-loaned="userLoanedBookIds.includes(book.id)" />
