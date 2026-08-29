@@ -30,3 +30,10 @@ yarn-error.log
 *.sqlite-journal
 database/*.sqlite
 
+# Documentación y archivos de oficina
+documentacionesmith.*
+~$*
+*.pdf
+*.docx
+*.doc
+
