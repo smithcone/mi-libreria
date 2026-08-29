@@ -203,9 +203,9 @@ const onDropInside = (event: DragEvent, category: Category) =>
     <Head title="Gestión de Categorías" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-6 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-3xl font-bold text-foreground">
                         Gestión de Categorías
@@ -216,7 +216,7 @@ const onDropInside = (event: DragEvent, category: Category) =>
                     </p>
                 </div>
                 <Link href="/admin/categories/create"
-                    class="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground shadow-lg shadow-primary/25 transition-colors hover:bg-primary/90">
+                    class="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground shadow-lg shadow-primary/25 transition-colors hover:bg-primary/90 w-full sm:w-auto">
                 <Plus class="h-4 w-4" />
                 Nueva Categoría
                 </Link>

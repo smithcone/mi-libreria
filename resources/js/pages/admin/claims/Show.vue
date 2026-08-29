@@ -46,7 +46,7 @@ const statusLabels: Record<string, string> = {
 
     <Head title="Detalle de Reclamo" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <div class="flex items-center gap-4">
                 <Button variant="outline" size="icon" as-child>
                     <Link href="/admin/claims">

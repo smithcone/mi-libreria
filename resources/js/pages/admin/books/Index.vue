@@ -198,12 +198,12 @@ const getCategories = (book: any) => {
 
     <Head title="Gestión de Libros" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-4 p-4 sm:p-6">
             <!-- Header Mejorado - Consistente con Dashboard -->
             <div class="mb-8">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Gestión de Libros
                         </h1>
                         <p class="mt-2 flex items-center gap-2 text-muted-foreground">

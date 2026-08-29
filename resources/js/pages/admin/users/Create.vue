@@ -141,36 +141,38 @@ function submit() {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <!-- Header Simple -->
-        <div class="flex items-center gap-4 border-b border-border p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border p-4 sm:p-6">
             <div class="flex-1">
-                <h1 class="text-3xl font-bold tracking-tight text-foreground">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                     Crear Nuevo Usuario
                 </h1>
-                <p class="mt-1 flex items-center gap-2 text-muted-foreground">
-                    <UserPlus class="h-4 w-4" />
-                    Agrega un nuevo usuario al sistema bibliotecario
+                <p class="mt-1 flex items-center gap-2 text-muted-foreground text-sm">
+                    <UserPlus class="h-4 w-4 shrink-0" />
+                    <span>Agrega un nuevo usuario al sistema bibliotecario</span>
                 </p>
             </div>
-            <Button variant="outline" size="sm" as-child>
-                <Link href="/admin/users">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Volver a Usuarios
-                </Link>
-            </Button>
-            <Button
-                variant="outline"
-                as-child
-                class="border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground"
-            >
-                <Link href="/admin/users/import">
-                    <Upload class="mr-2 h-4 w-4" />
-                    Importar Usuarios
-                </Link>
-            </Button>
+            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                <Button variant="outline" size="sm" as-child class="w-full sm:w-auto">
+                    <Link href="/admin/users">
+                        <ArrowLeft class="mr-2 h-4 w-4" />
+                        Volver a Usuarios
+                    </Link>
+                </Button>
+                <Button
+                    variant="outline"
+                    as-child
+                    class="w-full sm:w-auto border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground"
+                >
+                    <Link href="/admin/users/import">
+                        <Upload class="mr-2 h-4 w-4" />
+                        Importar Usuarios
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         <!-- Contenido del Formulario -->
-        <div class="w-full max-w-full p-6">
+        <div class="w-full max-w-full p-4 sm:p-6">
             <form @submit.prevent="submit" class="w-full space-y-6">
                 <!-- Información Personal -->
                 <Card class="border-border bg-card shadow-lg">

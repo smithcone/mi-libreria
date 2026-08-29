@@ -364,10 +364,10 @@ const onDrop = (event: DragEvent, targetColumnId: string) => {
 
         <Head title="Gestión de Reservas" />
 
-        <div class="container mx-auto max-w-7xl px-4 py-8">
+        <div class="container mx-auto max-w-7xl px-4 py-4 sm:py-8">
             <!-- Header -->
             <div class="mb-8">
-                <div class="mb-6 flex items-center justify-between">
+                <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center gap-3">
                         <div class="rounded-xl bg-purple-100 p-3 dark:bg-purple-900/30">
                             <Calendar class="h-8 w-8 text-purple-600 dark:text-purple-400" />
@@ -640,7 +640,7 @@ const onDrop = (event: DragEvent, targetColumnId: string) => {
 
             <!-- Paginación -->
             <div v-if="reservations.last_page > 1" class="mt-4 border-t border-border px-6 py-4 bg-card rounded-xl">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm text-muted-foreground">Mostrando {{ reservations.data.length }} de {{ reservations.total }} reservas</p>
                     <div class="flex gap-2">
                         <Link v-for="page in reservations.last_page" :key="page" :href="`/admin/reservations?page=${page}`" :class="page === reservations.current_page ? 'bg-purple-600 text-white' : 'bg-muted text-muted-foreground hover:bg-muted/80'" class="rounded-lg px-3 py-1 text-sm font-medium transition-colors" preserve-state>

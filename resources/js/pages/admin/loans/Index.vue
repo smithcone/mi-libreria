@@ -418,10 +418,10 @@ usePolling(3000, ['loans', 'stats']);
 
         <Head title="Gestión de Préstamos" />
 
-        <div class="container mx-auto max-w-7xl px-4 py-8">
+        <div class="container mx-auto max-w-7xl px-4 py-4 sm:py-8">
             <!-- Header -->
             <div class="mb-8">
-                <div class="mb-6 flex items-center justify-between">
+                <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center gap-3">
                         <div class="rounded-xl bg-primary/10 p-3">
                             <BookMarked class="h-8 w-8 text-primary" />
@@ -731,7 +731,7 @@ actionItem, index
 
                 <!-- Paginación -->
                 <div v-if="loans.last_page > 1" class="border-t border-border px-6 py-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <p class="text-sm text-muted-foreground">
                             Mostrando {{ loans.data.length }} de
                             {{ loans.total }} préstamos

@@ -437,17 +437,17 @@ function saveDescriptionDraft(): void {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-6 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header con Progress Bar -->
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex-1">
                         <h1
-                            class="text-3xl font-bold tracking-tight text-foreground"
+                            class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground"
                         >
                             Editar Libro
                         </h1>
-                        <p class="mt-1 text-muted-foreground">
+                        <p class="mt-1 text-muted-foreground text-sm sm:text-base">
                             Actualiza la información del libro:
                             {{ book?.title }}
                         </p>

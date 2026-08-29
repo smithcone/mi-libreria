@@ -89,21 +89,21 @@ const decrementOrder = () => {
     <Head :title="`Editar: ${category.name}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto max-w-4xl p-6">
+        <div class="mx-auto max-w-4xl p-4 sm:p-6">
             <!-- Header -->
-            <div class="mb-8">
-                <div class="mb-4 flex items-center gap-4">
+            <div class="mb-6 sm:mb-8">
+                <div class="mb-4 flex items-center gap-3 sm:gap-4">
                     <Link
                         href="/admin/categories"
-                        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        class="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground shrink-0"
                     >
                         <ArrowLeft class="h-5 w-5" />
                     </Link>
                     <div>
-                        <h1 class="text-3xl font-bold text-foreground">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                             Editar Categoría
                         </h1>
-                        <p class="mt-2 text-muted-foreground">
+                        <p class="mt-1 text-muted-foreground text-sm sm:text-base">
                             Actualiza la información de "{{ category.name }}"
                         </p>
                     </div>
@@ -266,17 +266,17 @@ const decrementOrder = () => {
 
                     <!-- Actions -->
                     <div
-                        class="flex items-center justify-end gap-4 border-t border-border pt-6"
+                        class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 border-t border-border pt-6"
                     >
                         <Link
                             href="/admin/categories"
-                            class="rounded-lg border border-border px-4 py-2 text-foreground transition-colors hover:bg-accent"
+                            class="rounded-lg border border-border px-4 py-2 text-center text-foreground transition-colors hover:bg-accent w-full sm:w-auto"
                         >
                             Cancelar
                         </Link>
                         <button
                             type="submit"
-                            class="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-primary-foreground shadow-lg shadow-primary/25 transition-colors hover:bg-primary/90"
+                            class="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2 text-primary-foreground shadow-lg shadow-primary/25 transition-colors hover:bg-primary/90 w-full sm:w-auto"
                         >
                             <Save class="h-4 w-4" />
                             Actualizar Categoría

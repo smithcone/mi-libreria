@@ -130,29 +130,28 @@ const thisWeekDownloads = computed(() => {
     </Head>
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-6 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-foreground">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                         Historial de Descargas
                     </h1>
                     <p
-                        class="mt-2 flex items-center gap-2 text-muted-foreground"
+                        class="mt-1 flex items-center gap-2 text-muted-foreground text-sm"
                     >
-                        <Download class="h-4 w-4 text-primary" />
-                        Todas las descargas realizadas por {{ user.name }}
-                        {{ user.last_name }}
+                        <Download class="h-4 w-4 text-primary shrink-0" />
+                        <span>Todas las descargas realizadas por {{ user.name }} {{ user.last_name }}</span>
                     </p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <Button variant="outline" as-child>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <Button variant="outline" as-child class="w-full sm:w-auto">
                         <Link :href="`/admin/users/${user.id}`">
                             <ArrowLeft class="mr-2 h-4 w-4" />
                             Volver al Usuario
                         </Link>
                     </Button>
-                    <Button variant="outline" as-child>
+                    <Button variant="outline" as-child class="w-full sm:w-auto">
                         <Link :href="`/admin/users/${user.id}/loan-history`">
                             <BookOpen class="mr-2 h-4 w-4" />
                             Ver Préstamos
@@ -162,7 +161,7 @@ const thisWeekDownloads = computed(() => {
             </div>
 
             <!-- Stats Cards -->
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 md:grid-cols-3">
                 <Card
                     class="border-blue-200 bg-gradient-to-br from-blue-500/10 to-blue-600/5"
                 >

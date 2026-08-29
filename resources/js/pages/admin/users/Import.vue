@@ -175,31 +175,28 @@ function formatRowNumber(row: number) {
     </Head>
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-foreground">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                         Importar Usuarios
                     </h1>
                     <p
-                        class="mt-2 flex items-center gap-2 text-muted-foreground"
+                        class="mt-1 flex items-center gap-2 text-muted-foreground text-sm"
                     >
-                        <Users class="h-4 w-4 text-primary" />
-                        Importa usuarios masivamente desde un archivo CSV o
-                        Excel
+                        <Users class="h-4 w-4 text-primary shrink-0" />
+                        <span>Importa usuarios masivamente desde un archivo CSV o Excel</span>
                     </p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     <div
-                        class="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary"
+                        class="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-3 py-1.5 text-primary text-xs sm:text-sm font-medium"
                     >
                         <Zap class="h-4 w-4 animate-pulse" />
-                        <span class="text-sm font-medium"
-                            >Importación Masiva</span
-                        >
+                        <span>Importación Masiva</span>
                     </div>
-                    <Button variant="outline" as-child>
+                    <Button variant="outline" as-child class="w-full sm:w-auto">
                         <Link href="/admin/users">
                             <ArrowLeft class="mr-2 h-4 w-4" />
                             Volver a Usuarios

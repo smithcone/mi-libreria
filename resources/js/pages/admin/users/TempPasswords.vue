@@ -147,15 +147,15 @@ function getExpirationDate() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-6 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-foreground">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-foreground">
                         Contraseñas Temporales
                     </h1>
-                    <p class="mt-2 flex items-center gap-2 text-muted-foreground">
-                        <Key class="h-4 w-4 text-primary" />
+                    <p class="mt-1 flex items-center gap-2 text-muted-foreground text-sm">
+                        <Key class="h-4 w-4 text-primary shrink-0" />
                         <span v-if="isIndividualCreation">
                             Credenciales para usuario {{ actionType }}
                         </span>
@@ -164,13 +164,13 @@ function getExpirationDate() {
                         </span>
                     </p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     <Badge variant="outline"
                         class="border-amber-200 bg-amber-500/10 text-amber-600 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
                         <Clock class="mr-1 h-3 w-3" />
                         Expiran en 7 días
                     </Badge>
-                    <Button variant="outline" as-child>
+                    <Button variant="outline" as-child class="w-full sm:w-auto">
                         <Link href="/admin/users">
                         <ArrowLeft class="mr-2 h-4 w-4" />
                         Volver a Usuarios

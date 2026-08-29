@@ -107,12 +107,12 @@ const getStatusBadge = (book: any) => {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
+        <div class="space-y-6 p-4 sm:p-6">
             <!-- Header Mejorado -->
             <div
-                class="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center"
+                class="flex flex-col items-start justify-between gap-4 sm:gap-6 sm:flex-row sm:items-center"
             >
-                <div class="flex flex-1 items-start gap-4">
+                <div class="flex flex-1 items-start gap-3 sm:gap-4">
                     <Button
                         variant="outline"
                         size="sm"
@@ -125,7 +125,7 @@ const getStatusBadge = (book: any) => {
                         </a>
                     </Button>
                     <div class="min-w-0 flex-1">
-                        <div class="mb-2 flex items-center gap-3">
+                        <div class="mb-2 flex flex-wrap items-center gap-2 sm:gap-3">
                             <Badge
                                 :class="bookTypeColors[book.book_type]"
                                 class="font-medium"
@@ -148,21 +148,21 @@ const getStatusBadge = (book: any) => {
                             </Badge>
                         </div>
                         <h1
-                            class="line-clamp-2 text-3xl font-bold tracking-tight text-foreground"
+                            class="line-clamp-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground"
                         >
                             {{ book.title }}
                         </h1>
                         <p
-                            class="mt-2 flex items-center gap-2 text-muted-foreground"
+                            class="mt-2 flex items-center gap-2 text-muted-foreground text-sm"
                         >
-                            <Library class="h-4 w-4" />
-                            Detalles completos del libro en el catálogo
+                            <Library class="h-4 w-4 shrink-0" />
+                            <span>Detalles completos del libro en el catálogo</span>
                         </p>
                     </div>
                 </div>
                 <Button
                     @click="editBook"
-                    class="bg-primary text-primary-foreground hover:bg-primary/90"
+                    class="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                     <Edit class="mr-2 h-4 w-4" />
                     Editar Libro
@@ -170,7 +170,7 @@ const getStatusBadge = (book: any) => {
             </div>
 
             <!-- Stats Cards Mejoradas -->
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <!-- Descargas -->
                 <Card
                     class="group overflow-hidden rounded-xl border border-border bg-card shadow-lg transition-all duration-500 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"

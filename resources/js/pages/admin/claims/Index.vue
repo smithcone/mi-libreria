@@ -43,8 +43,8 @@ const statusLabels: Record<string, string> = {
 
     <Head title="Gestión de Reclamos" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-8 p-6">
-            <div class="flex items-center justify-between">
+        <div class="space-y-4 p-4 sm:p-6">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-3xl font-bold text-foreground">Gestión de Reclamos</h1>
                     <p class="mt-2 text-muted-foreground">Administra los reclamos y sugerencias de los usuarios</p>

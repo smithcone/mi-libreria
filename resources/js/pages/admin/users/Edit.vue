@@ -90,27 +90,26 @@ function submit() {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="min-h-screen bg-background">
-            <!-- Header Fijo -->
+            <!-- Header Sticky -->
             <div
                 class="sticky top-0 z-10 border-b border-border bg-card/50 backdrop-blur supports-[backdrop-filter]:bg-card/60"
             >
-                <div class="p-6">
-                    <div class="flex items-center gap-4">
+                <div class="p-4 sm:p-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex-1">
                             <h1
-                                class="text-3xl font-bold tracking-tight text-foreground"
+                                class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                             >
                                 Editar Usuario
                             </h1>
                             <p
-                                class="mt-1 flex items-center gap-2 text-muted-foreground"
+                                class="mt-1 flex items-center gap-2 text-sm text-muted-foreground"
                             >
-                                <User class="h-4 w-4" />
-                                Actualiza la información de {{ user.name }}
-                                {{ user.last_name }}
+                                <User class="h-4 w-4 shrink-0" />
+                                <span>Actualiza la información de {{ user.name }} {{ user.last_name }}</span>
                             </p>
                         </div>
-                        <Button variant="outline" size="sm" as-child>
+                        <Button variant="outline" size="sm" as-child class="w-full sm:w-auto">
                             <Link href="/admin/users">
                                 <ArrowLeft class="mr-2 h-4 w-4" />
                                 Volver a Usuarios
@@ -121,7 +120,7 @@ function submit() {
             </div>
 
             <!-- Contenido del Formulario -->
-            <div class="mx-auto max-w-7xl p-6">
+            <div class="mx-auto max-w-7xl p-4 sm:p-6">
                 <form @submit.prevent="submit" class="space-y-6">
                     <!-- Información Personal -->
                     <Card class="border-border bg-card shadow-lg">
