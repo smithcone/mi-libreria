@@ -67,17 +67,17 @@ import { BookOpen, LoaderCircle, Shield, Users } from 'lucide-vue-next';
         </div>
 
         <!-- Lado derecho: Formulario de Registro -->
-        <div class="flex items-center justify-center overflow-y-auto bg-background p-8">
+        <div class="flex items-center justify-center overflow-y-auto bg-background p-4 sm:p-8">
             <div class="w-full max-w-md">
-                <div class="mb-8 flex items-center justify-center gap-2 lg:hidden">
-                    <img src="/images/logos/transparente-dark.png" alt="Logo" class="block h-20 w-auto dark:hidden" />
-                    <img src="/images/logos/transparente-white.png" alt="Logo" class="hidden h-20 w-auto dark:block" />
+                <div class="mb-6 sm:mb-8 flex items-center justify-center gap-2 lg:hidden">
+                    <img src="/images/logos/transparente-dark.png" alt="Logo" class="block h-16 sm:h-20 w-auto dark:hidden" />
+                    <img src="/images/logos/transparente-white.png" alt="Logo" class="hidden h-16 sm:h-20 w-auto dark:block" />
                 </div>
-                <div class="mb-8">
-                    <h2 class="mb-2 text-3xl font-bold text-foreground">
+                <div class="mb-6 sm:mb-8">
+                    <h2 class="mb-2 text-2xl sm:text-3xl font-bold text-foreground">
                         Crear cuenta
                     </h2>
-                    <p class="text-muted-foreground">
+                    <p class="text-muted-foreground text-sm sm:text-base">
                         Ingresa tus datos para registrarte
                     </p>
                 </div>
@@ -86,7 +86,7 @@ import { BookOpen, LoaderCircle, Shield, Users } from 'lucide-vue-next';
                     v-slot="{ errors, processing }" class="space-y-5">
                     <div class="space-y-4">
                         <!-- Fila: Nombre y Apellido -->
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <Label for="name" class="font-medium text-foreground">Nombres</Label>
                                 <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="given-name"
@@ -103,7 +103,7 @@ import { BookOpen, LoaderCircle, Shield, Users } from 'lucide-vue-next';
                         </div>
 
                         <!-- Fila: DNI y Teléfono -->
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <Label for="dni" class="font-medium text-foreground">DNI</Label>
                                 <Input id="dni" type="text" required :tabindex="3" autocomplete="off" name="dni"

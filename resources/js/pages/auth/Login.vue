@@ -43,7 +43,6 @@ const requestOtp = () => {
         preserveScroll: true,
         onSuccess: () => {
             step.value = 2;
-            form.code = ''; // Limpiar el código si es un reenvío
             startTimer();
         },
     });
@@ -114,22 +113,22 @@ onUnmounted(() => {
         </div>
 
         <!-- Lado derecho: Formulario Dinámico (OTP) -->
-        <div class="flex items-center justify-center bg-background p-8">
+        <div class="flex items-center justify-center bg-background p-4 sm:p-8">
             <div class="w-full max-w-md">
                 <!-- Logo móvil -->
-                <div class="mb-8 flex items-center justify-center gap-2 lg:hidden">
-                    <img src="/images/logos/transparente-dark.png" alt="Logo" class="block h-20 w-auto dark:hidden" />
-                    <img src="/images/logos/transparente-white.png" alt="Logo" class="hidden h-20 w-auto dark:block" />
+                <div class="mb-6 sm:mb-8 flex items-center justify-center gap-2 lg:hidden">
+                    <img src="/images/logos/transparente-dark.png" alt="Logo" class="block h-16 sm:h-20 w-auto dark:hidden" />
+                    <img src="/images/logos/transparente-white.png" alt="Logo" class="hidden h-16 sm:h-20 w-auto dark:block" />
                 </div>
 
-                <div class="mb-8">
-                    <h2 class="mb-2 text-3xl font-bold text-foreground">
+                <div class="mb-6 sm:mb-8">
+                    <h2 class="mb-2 text-2xl sm:text-3xl font-bold text-foreground">
                         Iniciar sesión
                     </h2>
-                    <p class="text-muted-foreground" v-if="step === 1">
+                    <p class="text-muted-foreground text-sm sm:text-base" v-if="step === 1">
                         Ingresa tu correo institucional para recibir tu código de acceso.
                     </p>
-                    <p class="text-muted-foreground" v-else>
+                    <p class="text-muted-foreground text-sm sm:text-base" v-else>
                         Hemos enviado un código de 6 dígitos a <span class="font-bold text-foreground">{{ form.email }}</span>
                     </p>
                 </div>
