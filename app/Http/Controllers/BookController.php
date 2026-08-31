@@ -34,6 +34,8 @@ class BookController extends Controller
     {
         // Construir query base con eager loading para optimizar consultas
         $query = Book::with(['publisher', 'categories', 'contributors'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->where('is_active', true);
 
         // Aplicar filtros según parámetros recibidos
@@ -195,11 +197,35 @@ class BookController extends Controller
         // Verificar si el usuario actual ya tiene un préstamo activo del libro
         $hasActiveLoan = $this->userHasActiveLoan($book);
 
+        // Cargar reseñas con el nombre de quien las escribió
+        $book->load(['reviews' => function ($query) {
+            $query->with('user:id,name')->latest();
+        }]);
+
+        $averageRating = round($book->reviews->avg('rating') ?? 0, 1);
+        $reviewsCount = $book->reviews->count();
+
+        $ratingDistribution = [];
+        for ($i = 5; $i >= 1; $i--) {
+            $ratingDistribution[$i] = $book->reviews->where('rating', $i)->count();
+        }
+
+        $user = Auth::user();
+        $hasAcquired = $user ? $user->hasAcquiredBook($book) : false;
+        $userReview = $user ? $book->reviews->firstWhere('user_id', $user->id) : null;
+        $canReview = (bool) ($user && $hasAcquired);
+
         return Inertia::render('Books/Show', [
             'book' => $book,
             'availableCopies' => $availableCount,
             'userHasReservation' => $hasReservation,
-            'userHasActiveLoan' => $hasActiveLoan
+            'userHasActiveLoan' => $hasActiveLoan,
+            'averageRating' => $averageRating,
+            'reviewsCount' => $reviewsCount,
+            'ratingDistribution' => $ratingDistribution,
+            'userReview' => $userReview,
+            'hasAcquired' => $hasAcquired,
+            'canReview' => $canReview,
         ]);
     }
 
@@ -271,6 +297,8 @@ class BookController extends Controller
 
         // Query base de libros activos con relaciones optimizadas
         $query = Book::with(['publisher', 'categories'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->where('is_active', true);
 
         // Aplicar búsqueda por texto si se proporciona

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
+use App\Http\Controllers\BookReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CartController;
@@ -204,6 +205,15 @@ Route::middleware([
         '/search',
         [BookController::class, 'search']
     )->name('books.search');
+
+    Route::post('/books/{book}/reviews', [BookReviewController::class, 'store'])
+        ->name('books.reviews.store');
+
+    Route::put('/books/{book}/reviews/{review}', [BookReviewController::class, 'update'])
+        ->name('books.reviews.update');
+
+    Route::delete('/books/{book}/reviews/{review}', [BookReviewController::class, 'destroy'])
+        ->name('books.reviews.destroy');
 
 });
 
