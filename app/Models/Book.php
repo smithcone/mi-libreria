@@ -113,6 +113,11 @@ class Book extends Model
     {
         return $this->hasMany(UserDownload::class);
     }
+    
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(BookReview::class);
+    }
 
     /**
      * Scopes

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useCart } from '@/composables/useCart';
 import AppLayout from '@/layouts/AppLayout.vue';
+import ReviewsSection from '@/components/Books/ReviewsSection.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
@@ -23,6 +24,7 @@ import {
     XCircle,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+
 
 interface Book {
     id: number;
@@ -76,6 +78,7 @@ interface Book {
         status: string;
         condition: string;
     }>;
+    reviews?: Array<{ id: number; rating: number; comment: string | null; created_at: string; user: { id: number; name: string }; }>;
 }
 
 interface Props {
@@ -83,6 +86,12 @@ interface Props {
     availableCopies: number;
     userHasReservation: boolean;
     userHasActiveLoan: boolean;
+    averageRating: number;
+    reviewsCount: number;
+    ratingDistribution: Record<number, number>;
+    userReview: { id: number; rating: number; comment: string | null } | null;
+    hasAcquired?: boolean;
+    canReview: boolean;
 }
 
 const props = defineProps<Props>();
@@ -879,6 +888,16 @@ const handleDownload = async () => {
                             {{ book.details.notes }}
                         </p>
                     </div>
+                    <ReviewsSection
+                        :book-id="book.id"
+                        :reviews="book.reviews ?? []"
+                        :average-rating="averageRating"
+                        :reviews-count="reviewsCount"
+                        :rating-distribution="ratingDistribution"
+                        :user-review="userReview"
+                        :has-acquired="hasAcquired"
+                        :can-review="canReview"
+                    />
                 </div>
             </div>
         </div>
